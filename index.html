@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>像素坦克</title>
 <meta name="claude:search" content="像素坦克是一款复古像素风的坦克闯关小游戏,玩法类似经典 8 位机上的坦克大战。上半屏是游戏画面,下半屏是虚拟手柄:左边十字方向键,右边 A 键普通开火、B 键打出五发扇形开花弹,下方 SELECT 和 START 键,电脑上也可以用键盘。玩家守住基地,每关消灭 20 辆敌方坦克,还能拾取道具升级,带原创的 8 位机风格音效和背景音乐。">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14212b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="像素坦克">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <style>
 :root{ /* 布局:竖屏上半是屏幕、下半是手柄;横屏时方向键和按键分列屏幕两侧。单一深色主题。 */
   --shell:#1d7f7a; --plate:#14212b; --ink:#0b1218; --line:#33475a;
@@ -23,6 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--shell);color:var
 <style>
 #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app::before{content:"";position:absolute;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--plate)}
 #screen{flex:0 0 auto;width:100%;background:var(--plate);display:flex;flex-direction:column;align-items:center;
   padding-bottom:8px;border-bottom:4px solid var(--btn)}
 #hud{display:flex;justify-content:space-between;gap:8px;width:100%;max-width:560px;padding:7px 14px 6px;
@@ -635,11 +644,12 @@ function drawBoom(b){
 }
 function drawTitle(){
   for(let c=0;c<N;c++){ brick(c*8,16); brick(c*8,24); brick(c*8,112); }
-  text('像素坦克',104,58,30,'#ffd95a');
-  text('PIXEL TANK',104,84,9,'#8fa3b5');
-  drawTank({x:44,y:92,dir:1,isPlayer:true,level:1,type:0,anim:tick>>1,spawnT:0,shieldT:0,hp:1});
-  drawTank({x:148,y:92,dir:3,isPlayer:false,type:3,anim:tick>>1,spawnT:0,shieldT:0,hp:4,flash:false});
-  drawTank({x:124,y:92,dir:3,isPlayer:false,type:1,anim:tick>>1,spawnT:0,shieldT:0,hp:1,flash:false});
+  text('制作者：暴走恭亲王',104,41,9,'#d6e2ec');
+  text('像素坦克',104,65,30,'#ffd95a');
+  text('PIXEL TANK',104,88,8,'#8fa3b5');
+  drawTank({x:44,y:96,dir:1,isPlayer:true,level:1,type:0,anim:tick>>1,spawnT:0,shieldT:0,hp:1});
+  drawTank({x:148,y:96,dir:3,isPlayer:false,type:3,anim:tick>>1,spawnT:0,shieldT:0,hp:4,flash:false});
+  drawTank({x:124,y:96,dir:3,isPlayer:false,type:1,anim:tick>>1,spawnT:0,shieldT:0,hp:1,flash:false});
   if((tick>>5)&1) text('按 START 开始',104,140,12,'#fff');
   text('最高分 '+hi,104,162,9,'#ffd95a');
   text('方向键移动 · A 开火 · B 开花弹 · 守住基地',104,184,8,'#8fa3b5');
@@ -782,6 +792,13 @@ function frame(t){
 layout();
 setTimeout(layout,60);
 requestAnimationFrame(frame);
+
+// 添加到主屏幕后可离线打开(只在独立网址下启用,嵌在别的页面里时跳过)
+try{
+  if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
+    window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+  }
+}catch(e){}
 
 // 调试入口:自动化测试用
 window.__tank={update:update,render:render,syncDom:syncDom,layout:layout,start:pressStart,select:pressSelect,input:input,mapBlocked:mapBlocked,
