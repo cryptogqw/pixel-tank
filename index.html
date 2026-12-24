@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>像素坦克</title>
-<meta name="claude:search" content="像素坦克是一款复古像素风的坦克闯关小游戏,玩法类似经典 8 位机上的坦克大战。上半屏是游戏画面,下半屏是虚拟手柄:左边十字方向键,右边 A、B 开火键,下方 SELECT 和 START 键,电脑上也可以用键盘。玩家守住基地,每关消灭 20 辆敌方坦克,还能拾取道具升级。">
+<meta name="claude:search" content="像素坦克是一款复古像素风的坦克闯关小游戏,玩法类似经典 8 位机上的坦克大战。上半屏是游戏画面,下半屏是虚拟手柄:左边十字方向键,右边 A 键普通开火、B 键打出五发扇形开花弹,下方 SELECT 和 START 键,电脑上也可以用键盘。玩家守住基地,每关消灭 20 辆敌方坦克,还能拾取道具升级,带原创的 8 位机风格音效和背景音乐。">
 <style>
 :root{ /* 布局:竖屏上半是屏幕、下半是手柄;横屏时方向键和按键分列屏幕两侧。单一深色主题。 */
   --shell:#1d7f7a; --plate:#14212b; --ink:#0b1218; --line:#33475a;
@@ -55,9 +55,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--shell);color:var
 #dpad .ar.on{fill:var(--btn)}
 #ab{grid-area:ab;justify-self:end;display:flex;align-items:flex-start;gap:calc(var(--b)*.18)}
 .bw{display:flex;flex-direction:column;align-items:center;gap:9px;touch-action:none;cursor:pointer}
-.rb{width:var(--b);height:var(--b);border-radius:50%;background:var(--btn);color:#5a3d00;
+.rb{position:relative;width:var(--b);height:var(--b);border-radius:50%;background:var(--btn);color:#5a3d00;
   display:grid;place-items:center;font-weight:800;font-size:calc(var(--b)*.36);line-height:1;
   box-shadow:0 5px 0 var(--btn-d),inset 0 -4px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.35)}
+#bB .rb::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:conic-gradient(rgba(11,18,24,.62) calc(var(--cd,0)*1turn),transparent 0)}
 .bw.on .rb{transform:translateY(4px);box-shadow:0 1px 0 var(--btn-d),inset 0 -2px 0 rgba(0,0,0,.12)}
 .cap{font-size:11px;color:var(--mute);letter-spacing:.06em;white-space:nowrap}
 #mid{grid-area:mid;display:flex;gap:22px;margin-top:4px}
@@ -86,11 +88,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--shell);color:var
       </svg>
     </div>
     <div id="ab">
-      <div class="bw" id="bB" role="button" aria-label="B 键开火"><div class="rb">B</div><div class="cap">开火</div></div>
+      <div class="bw" id="bB" role="button" aria-label="B 键开花弹"><div class="rb">B</div><div class="cap">开花弹</div></div>
       <div class="bw" id="bA" role="button" aria-label="A 键开火"><div class="rb">A</div><div class="cap">开火</div></div>
     </div>
     <div id="mid">
-      <div class="pw" id="bSel" role="button" aria-label="SELECT 声音开关"><div class="pill"></div><div class="cap">SELECT 声音</div></div>
+      <div class="pw" id="bSel" role="button" aria-label="SELECT 切换声音"><div class="pill"></div><div class="cap">SELECT 声音</div></div>
       <div class="pw" id="bSta" role="button" aria-label="START 开始或暂停"><div class="pill"></div><div class="cap">START 开始/暂停</div></div>
     </div>
   </div>
@@ -123,6 +125,7 @@ const MAPS=[
 const RING=[[11,23],[12,23],[13,23],[14,23],[11,24],[11,25],[14,24],[14,25]];   // 基地外圈的 8 个小格
 const TYPES=[{sp:.45,bs:2,hp:1,pts:100},{sp:.9,bs:2,hp:1,pts:200},{sp:.55,bs:4,hp:1,pts:300},{sp:.4,bs:2,hp:4,pts:400}];
 const ITEM_NAMES=['火力升级','护盾','定时','炸弹','加固基地','加一条命'];
+const HEAVY_CD=90, SPREAD=[-40,-20,0,20,40];   // 开花弹:冷却 1.5 秒,五个方向的角度
 
 /* ---------- 状态 ---------- */
 let grid=new Uint8Array(N*N);
@@ -161,7 +164,7 @@ function makeTank(x,y,dir,isPlayer,type){
   return {x:x,y:y,dir:dir,isPlayer:isPlayer,type:type,
     hp:isPlayer?1:T.hp, speed:isPlayer?0.8:T.sp*(1+0.06*Math.floor(stage/MAPS.length)),
     spawnT:50, shieldT:0, level:0, cool:0, anim:0, flash:false,
-    aiT:0, fireT:40+Math.random()*60, stuck:0, alive:true, bullets:0};
+    aiT:0, fireT:40+Math.random()*60, stuck:0, alive:true, bullets:0, heavy:0};
 }
 function spawnPlayer(level){ player=makeTank(64,192,0,true,0); player.level=level; }
 
@@ -172,7 +175,7 @@ function loadStage(){
   freezeT=0; shovelT=0; respawnT=0; spawnTimer=40; spawnIdx=0;
   queue=makeQueue(stage);
   spawnPlayer(player&&player.alive?player.level:0);
-  state='intro'; stateT=80;
+  state='intro'; stateT=105; sfx('intro');
 }
 function gameOver(){
   state='over'; stateT=0;
@@ -227,15 +230,26 @@ function fire(t){
   const max=(t.isPlayer&&t.level>=2)?2:1;
   if(t.bullets>=max||t.cool>0) return;
   const sp=t.isPlayer?(t.level>=1?4:2.5):TYPES[t.type].bs;
-  bullets.push({x:t.x+8+DX[t.dir]*6, y:t.y+8+DY[t.dir]*6, dir:t.dir, sp:sp, owner:t,
-    player:t.isPlayer, power:t.isPlayer&&t.level>=3, dead:false});
+  bullets.push({x:t.x+8+DX[t.dir]*6, y:t.y+8+DY[t.dir]*6, dir:t.dir, ux:DX[t.dir], uy:DY[t.dir], ang:false, free:false,
+    sp:sp, owner:t, player:t.isPlayer, power:t.isPlayer&&t.level>=3, dead:false});
   t.bullets++; t.cool=t.isPlayer?12:30;
   if(t.isPlayer) sfx('fire');
 }
+function fireSpread(t){                 // B 键:向前方扇形打出五发
+  if(t.heavy>0) return;
+  const base=[-Math.PI/2,0,Math.PI/2,Math.PI][t.dir];
+  for(let i=0;i<SPREAD.length;i++){
+    const a=SPREAD[i]*Math.PI/180, straight=SPREAD[i]===0;
+    bullets.push({x:t.x+8+DX[t.dir]*6, y:t.y+8+DY[t.dir]*6, dir:t.dir,
+      ux:straight?DX[t.dir]:Math.cos(base+a), uy:straight?DY[t.dir]:Math.sin(base+a), ang:!straight, free:true,
+      sp:3, owner:t, player:true, power:t.level>=3, dead:false});
+  }
+  t.heavy=HEAVY_CD; sfx('heavy');
+}
 function killBullet(b,withBoom){
   if(b.dead) return;
-  b.dead=true; b.owner.bullets=Math.max(0,b.owner.bullets-1);
-  if(withBoom) booms.push({x:b.x+DX[b.dir]*2,y:b.y+DY[b.dir]*2,t:0,max:10,big:false});
+  b.dead=true; if(!b.free) b.owner.bullets=Math.max(0,b.owner.bullets-1);
+  if(withBoom) booms.push({x:b.x+b.ux*2,y:b.y+b.uy*2,t:0,max:10,big:false});
 }
 function hitCell(c,r,b){
   if(c<0||r<0||c>=N||r>=N) return false;
@@ -248,12 +262,13 @@ function hitCell(c,r,b){
 function updateBullet(b){
   const steps=Math.ceil(b.sp/2), d=b.sp/steps;
   for(let s=0;s<steps&&!b.dead;s++){
-    b.x+=DX[b.dir]*d; b.y+=DY[b.dir]*d;
-    const tx=b.x+DX[b.dir]*2, ty=b.y+DY[b.dir]*2;
+    b.x+=b.ux*d; b.y+=b.uy*d;
+    const tx=b.x+b.ux*2, ty=b.y+b.uy*2;
     if(tx<0||ty<0||tx>=F||ty>=F){ killBullet(b,true); return; }
     // 子弹打掉与坦克同宽的两格
     let hit=false;
-    if(b.dir&1){ const c=Math.floor(tx/8); hit=hitCell(c,Math.floor((b.y-1)/8),b); hit=hitCell(c,Math.floor((b.y+1)/8),b)||hit; }
+    if(b.ang) hit=hitCell(Math.floor(tx/8),Math.floor(ty/8),b);   // 斜向子弹只打掉碰到的那一格
+    else if(b.dir&1){ const c=Math.floor(tx/8); hit=hitCell(c,Math.floor((b.y-1)/8),b); hit=hitCell(c,Math.floor((b.y+1)/8),b)||hit; }
     else { const r=Math.floor(ty/8); hit=hitCell(Math.floor((b.x-1)/8),r,b); hit=hitCell(Math.floor((b.x+1)/8),r,b)||hit; }
     if(hit){ killBullet(b,true); return; }
     if(b.player){
@@ -291,7 +306,7 @@ function killPlayer(){
 }
 function destroyBase(){
   if(!baseAlive) return;
-  baseAlive=false; boom(104,200); sfx('boom');
+  baseAlive=false; boom(104,200); sfx('base');
   if(state==='play') gameOver();
 }
 function dropItem(){
@@ -301,7 +316,7 @@ function dropItem(){
   sfx('item');
 }
 function takeItem(){
-  const k=item.kind; item=null; score+=500; sfx('pick');
+  const k=item.kind; item=null; score+=500; sfx(k===5?'life':'pick');
   toast=ITEM_NAMES[k]; toastT=80;
   if(k===0) player.level=Math.min(3,player.level+1);
   else if(k===1) player.shieldT=600;
@@ -349,13 +364,15 @@ function stepWorld(){
   const p=player;
   if(p.alive){
     if(p.cool>0) p.cool--;
+    if(p.heavy>0) p.heavy--;
     if(p.spawnT>0){ if(--p.spawnT===0) p.shieldT=Math.max(p.shieldT,180); }
     else {
       if(p.shieldT>0) p.shieldT--;
       if(state==='play'){
         const d=curDir();
         if(d>=0){ setDir(p,d); tryMove(p); }
-        if(input.a||input.b||input.fk.size) fire(p);
+        if(input.b||input.hk.size) fireSpread(p);
+        if(input.a||input.fk.size) fire(p);
         if(item&&Math.abs(p.x-item.x)<14&&Math.abs(p.y-item.y)<14) takeItem();
       }
     }
@@ -381,7 +398,7 @@ function update(){
   tick++;
   if(toastT>0) toastT--;
   if(state==='title'||state==='paused') return;
-  if(state==='intro'){ if(--stateT<=0){ state='play'; sfx('start'); } return; }
+  if(state==='intro'){ if(--stateT<=0) state='play'; return; }
   stepWorld();
   if(state==='clear'){ if(--stateT<=0){ stage++; loadStage(); } }
   else if(state==='over') stateT++;
@@ -389,32 +406,44 @@ function update(){
 
 /* ---------- 输入 ---------- */
 const KD={ArrowUp:0,KeyW:0,ArrowRight:1,KeyD:1,ArrowDown:2,KeyS:2,ArrowLeft:3,KeyA:3};
-const KF={Space:1,KeyJ:1,KeyK:1,KeyZ:1,KeyX:1};
-const input={touch:-1,keys:[],fk:new Set(),a:false,b:false};
+const KF={Space:1,KeyJ:1,KeyZ:1};      // 普通开火
+const KH={KeyK:1,KeyX:1};              // 开花弹
+const input={touch:-1,keys:[],fk:new Set(),hk:new Set(),a:false,b:false};
 function curDir(){ return input.touch>=0?input.touch:(input.keys.length?KD[input.keys[input.keys.length-1]]:-1); }
 function canRestart(){ return state==='title'||(state==='over'&&stateT>70); }
 function pressStart(){
   audio();
   if(state==='title') startGame();
-  else if(state==='play') state='paused';
-  else if(state==='paused') state='play';
+  else if(state==='play'){ state='paused'; sfx('pause'); }
+  else if(state==='paused'){ state='play'; sfx('pause'); }
   else if(state==='over'&&stateT>70) state='title';
 }
-function pressSelect(){
-  muted=!muted; toast=muted?'声音:关':'声音:开'; toastT=80;
-  if(!muted){ audio(); sfx('tink'); }
+function pressSelect(){               // 循环切换:音效+音乐 → 仅音效 → 静音
+  sndMode=(sndMode+1)%3; toast=['声音:音效+音乐','声音:仅音效','声音:关'][sndMode]; toastT=90;
+  try{ localStorage.setItem('pixel-tank-snd',String(sndMode)); }catch(e){}
+  engLevel=-1;
+  if(sndMode!==2){ audio(); sfx('tink'); }
 }
 function buzz(){ try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){} }
 
-/* ---------- 声音(全部实时合成) ---------- */
-let ac=null, muted=false, nbuf=null;
+/* ---------- 声音(全部实时合成,原创的 8 位机风格) ---------- */
+let ac=null, master=null, nbuf=null, unlocked=false, eng=null, engLevel=-1;
+let sndMode=0;                          // 0 音效+音乐  1 仅音效  2 静音
+try{ sndMode=Math.min(2,Math.max(0,parseInt(localStorage.getItem('pixel-tank-snd'),10)||0)); }catch(e){ sndMode=0; }
 function audio(){
-  if(muted) return null;
+  if(sndMode===2) return null;
   try{
-    if(!ac){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; ac=new C(); }
+    if(!ac){
+      const C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
+      ac=new C(); master=ac.createGain(); master.gain.value=0.9; master.connect(ac.destination);
+    }
     if(ac.state==='suspended') ac.resume();
   }catch(e){ return null; }
   return ac;
+}
+function unlock(){                      // 手机浏览器要求在手指抬起时"解锁"声音
+  const a=audio(); if(!a||unlocked) return;
+  try{ const s=a.createBufferSource(); s.buffer=a.createBuffer(1,1,22050); s.connect(a.destination); s.start(0); unlocked=true; }catch(e){}
 }
 function tone(f0,f1,dur,type,vol,at){
   const a=audio(); if(!a) return;
@@ -423,29 +452,82 @@ function tone(f0,f1,dur,type,vol,at){
     o.type=type; o.frequency.setValueAtTime(f0,t);
     if(f1) o.frequency.exponentialRampToValueAtTime(f1,t+dur);
     g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+0.02);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function note(m,dur,type,vol,when){     // 按音高编号(MIDI)在指定时刻播放一个音
+  const a=ac; if(!a) return;
+  try{
+    const o=a.createOscillator(), g=a.createGain();
+    o.type=type; o.frequency.setValueAtTime(440*Math.pow(2,(m-69)/12),when);
+    g.gain.setValueAtTime(vol,when); g.gain.setValueAtTime(vol,when+dur*0.6); g.gain.exponentialRampToValueAtTime(0.001,when+dur);
+    o.connect(g); g.connect(master); o.start(when); o.stop(when+dur+0.02);
   }catch(e){}
 }
 function noise(dur,vol){
   const a=audio(); if(!a) return;
   try{
-    if(!nbuf){ nbuf=a.createBuffer(1,Math.floor(a.sampleRate*0.5),a.sampleRate); const d=nbuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+    if(!nbuf){ nbuf=a.createBuffer(1,Math.floor(a.sampleRate*0.7),a.sampleRate); const d=nbuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
     const t=a.currentTime, s=a.createBufferSource(), g=a.createGain();
     s.buffer=nbuf; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-    s.connect(g); g.connect(a.destination); s.start(t); s.stop(t+dur+0.02);
+    s.connect(g); g.connect(master); s.start(t); s.stop(t+dur+0.02);
   }catch(e){}
 }
 function seq(fs,d){ fs.forEach((f,i)=>tone(f,0,d*1.2,'square',0.05,i*d)); }
+function jingle(ms,d){ const a=audio(); if(!a) return; ms.forEach((m,i)=>{ if(m) note(m,d*1.5,'square',0.05,a.currentTime+0.02+i*d); }); }
 function sfx(n){
   if(n==='fire') tone(700,180,0.09,'square',0.04);
+  else if(n==='heavy'){ noise(0.14,0.16); tone(320,80,0.16,'square',0.06); }
   else if(n==='brick') noise(0.06,0.1);
   else if(n==='tink') tone(1800,1400,0.05,'square',0.03);
   else if(n==='boom'){ noise(0.35,0.22); tone(140,40,0.3,'sawtooth',0.08); }
+  else if(n==='base'){ noise(0.7,0.3); tone(110,28,0.7,'sawtooth',0.1); }
   else if(n==='item') seq([660,880,1100],0.07);
   else if(n==='pick') seq([523,659,784,1047],0.07);
-  else if(n==='start') seq([392,523,659,784],0.09);
+  else if(n==='life') seq([784,988,1175,1568,1175,1568],0.08);
+  else if(n==='pause') tone(660,0,0.07,'square',0.04);
+  else if(n==='intro') jingle([72,76,79,84,77,81,84,89,79,83,86,91,96,0,96],0.085);   // 开场小号角
   else if(n==='clear') seq([523,659,784,1047,1319],0.1);
   else if(n==='over') seq([392,330,262,196],0.18);
+}
+/* 背景音乐:四小节循环,低音 + 主旋律,提前 0.25 秒排好音符 */
+const MUS_STEP=60/132/4, MUS_BASS=[45,41,48,43];
+const MUS_LEAD=[
+  [69,0,72,0,76,0,72,0,69,0,72,76,0,74,72,0],
+  [65,0,69,0,72,0,69,0,65,0,69,72,0,71,69,0],
+  [67,0,72,0,76,0,79,0,76,0,72,0,67,0,72,0],
+  [67,0,71,0,74,0,71,0,74,0,79,0,77,76,74,71]];
+let musOn=false, musStep=0, musNext=0, musTimer=null;
+function musicTick(){
+  if(!ac||!musOn) return;
+  while(musNext<ac.currentTime+0.25){
+    const bar=(musStep>>4)&3, st=musStep&15, n=MUS_LEAD[bar][st];
+    if(n) note(n,MUS_STEP*1.7,'square',0.02,musNext);
+    if(st%2===0) note(MUS_BASS[bar]+(st%8===4?12:0),MUS_STEP*1.8,'triangle',0.07,musNext);
+    musNext+=MUS_STEP; musStep++;
+  }
+}
+function setMusic(on){
+  on=on&&sndMode===0;
+  if(on===musOn) return;
+  musOn=on;
+  if(on){
+    if(!audio()){ musOn=false; return; }
+    musNext=ac.currentTime+0.05;
+    if(!musTimer) musTimer=setInterval(musicTick,80);
+  }
+}
+function engine(level){                 // 履带的低沉引擎声:0 关 1 怠速 2 行驶
+  if(!ac) return;
+  try{
+    if(!eng){
+      if(!level||sndMode===2) return;
+      const o=ac.createOscillator(), g=ac.createGain();
+      o.type='square'; o.frequency.value=60; g.gain.value=0; o.connect(g); g.connect(master); o.start(); eng={o:o,g:g};
+    }
+    eng.g.gain.setTargetAtTime(sndMode===2||!level?0:(level===2?0.016:0.009),ac.currentTime,0.05);
+    eng.o.frequency.setTargetAtTime(level===2?92:60,ac.currentTime,0.05);
+  }catch(e){}
 }
 
 /* ---------- 绘制 ---------- */
@@ -560,7 +642,7 @@ function drawTitle(){
   drawTank({x:124,y:92,dir:3,isPlayer:false,type:1,anim:tick>>1,spawnT:0,shieldT:0,hp:1,flash:false});
   if((tick>>5)&1) text('按 START 开始',104,140,12,'#fff');
   text('最高分 '+hi,104,162,9,'#ffd95a');
-  text('方向键移动 · A / B 开火 · 守住基地',104,184,8,'#8fa3b5');
+  text('方向键移动 · A 开火 · B 开花弹 · 守住基地',104,184,8,'#8fa3b5');
 }
 function render(){
   ctx.setTransform(S,0,0,S,0,0);
@@ -576,8 +658,10 @@ function render(){
   drawBase();
   if(player.alive) drawTank(player);
   for(let i=0;i<enemies.length;i++) drawTank(enemies[i]);
-  ctx.fillStyle='#f4f7fb';
-  for(let i=0;i<bullets.length;i++){ const b=bullets[i]; if(b.dir&1) R(b.x-2,b.y-1,4,2); else R(b.x-1,b.y-2,2,4); }
+  for(let i=0;i<bullets.length;i++){
+    const b=bullets[i]; ctx.fillStyle=b.free?'#ffb347':'#f4f7fb';
+    if(b.ang) R(b.x-1.5,b.y-1.5,3,3); else if(b.dir&1) R(b.x-2,b.y-1,4,2); else R(b.x-1,b.y-2,2,4);
+  }
   drawCells(true);
   if(item) drawItem(item);
   for(let i=0;i<booms.length;i++) drawBoom(booms[i]);
@@ -601,11 +685,16 @@ function drawToast(){
 /* ---------- 顶部信息栏 ---------- */
 const hudEl={st:$('st'),en:$('en'),lv:$('lv'),sc:$('sc')}, hudV={};
 function hud(k,v){ if(hudV[k]!==v){ hudV[k]=v; hudEl[k].textContent=v; } }
-const arrows=[$('a0'),$('a1'),$('a2'),$('a3')]; let shownDir=-1;
+const arrows=[$('a0'),$('a1'),$('a2'),$('a3')], bBtn=$('bB'); let shownDir=-1, shownCd=-1;
 function syncDom(){
   hud('st',stage+1); hud('en',state==='title'?20:queue.length+enemies.length); hud('lv',lives); hud('sc',score);
   const d=curDir();
   if(d!==shownDir){ if(shownDir>=0) arrows[shownDir].classList.remove('on'); if(d>=0) arrows[d].classList.add('on'); shownDir=d; }
+  const cd=(player&&player.alive&&state!=='title')?Math.ceil(player.heavy/HEAVY_CD*20)/20:0;   // B 键冷却圈
+  if(cd!==shownCd){ shownCd=cd; bBtn.style.setProperty('--cd',cd); }
+  setMusic(state==='play');
+  const lv=(state==='play'&&player&&player.alive&&player.spawnT<=0)?(d>=0?2:1):0;
+  if(lv!==engLevel){ engLevel=lv; engine(lv); }
 }
 
 /* ---------- 布局 ---------- */
@@ -662,18 +751,19 @@ window.addEventListener('keydown',e=>{
   const c=e.code;
   if(c in KD){ e.preventDefault(); if(e.repeat) return; const i=input.keys.indexOf(c); if(i>=0) input.keys.splice(i,1); input.keys.push(c); audio(); }
   else if(c in KF){ e.preventDefault(); if(e.repeat) return; if(canRestart()) pressStart(); else input.fk.add(c); }
+  else if(c in KH){ e.preventDefault(); if(e.repeat) return; if(canRestart()) pressStart(); else input.hk.add(c); }
   else if(c==='Enter'||c==='KeyP'){ e.preventDefault(); if(!e.repeat) pressStart(); }
   else if(c==='KeyM'){ if(!e.repeat) pressSelect(); }
 });
 window.addEventListener('keyup',e=>{
   const i=input.keys.indexOf(e.code); if(i>=0) input.keys.splice(i,1);
-  input.fk.delete(e.code);
+  input.fk.delete(e.code); input.hk.delete(e.code);
 });
-window.addEventListener('blur',()=>{ input.keys.length=0; input.fk.clear(); input.a=input.b=false; input.touch=-1; });
-document.addEventListener('visibilitychange',()=>{ if(document.hidden&&state==='play') state='paused'; });
+window.addEventListener('blur',()=>{ input.keys.length=0; input.fk.clear(); input.hk.clear(); input.a=input.b=false; input.touch=-1; });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(state==='play') state='paused'; setMusic(false); engLevel=0; engine(0); } });
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 ['contextmenu','gesturestart','dblclick','selectstart'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
-['pointerup','click'].forEach(n=>document.addEventListener(n,()=>{ if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} } }));
+['touchend','pointerup','click','keydown'].forEach(n=>document.addEventListener(n,unlock,true));
 window.addEventListener('resize',layout);
 window.addEventListener('orientationchange',()=>setTimeout(layout,150));
 
@@ -696,7 +786,7 @@ requestAnimationFrame(frame);
 // 调试入口:自动化测试用
 window.__tank={update:update,render:render,syncDom:syncDom,layout:layout,start:pressStart,select:pressSelect,input:input,mapBlocked:mapBlocked,
   peek:()=>({state:state,stateT:stateT,stage:stage,score:score,lives:lives,player:player,enemies:enemies,bullets:bullets,queue:queue,grid:grid,item:item,baseAlive:baseAlive}),
-  poke:o=>{ if('clear' in o){ queue=[]; enemies.forEach(e=>{ e.alive=false; }); } if('lives' in o) lives=o.lives; if('muted' in o) muted=o.muted; if('level' in o&&player) player.level=o.level; if('shield' in o&&player) player.shieldT=o.shield; }};
+  poke:o=>{ if('clear' in o){ queue=[]; enemies.forEach(e=>{ e.alive=false; }); } if('lives' in o) lives=o.lives; if('muted' in o) sndMode=o.muted?2:0; if('level' in o&&player) player.level=o.level; if('shield' in o&&player) player.shieldT=o.shield; }};
 })();
 </script>
 </body>
