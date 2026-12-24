@@ -133,14 +133,15 @@ const MAPS=[
 ];
 const RING=[[11,23],[12,23],[13,23],[14,23],[11,24],[11,25],[14,24],[14,25]];   // 基地外圈的 8 个小格
 const TYPES=[{sp:.45,bs:2,hp:1,pts:100},{sp:.9,bs:2,hp:1,pts:200},{sp:.55,bs:4,hp:1,pts:300},{sp:.4,bs:2,hp:4,pts:400}];
-const ITEM_NAMES=['火力升级','护盾','定时','炸弹','加固基地','加一条命'];
+const ITEM_NAMES=['火力升级','护盾','定时','炸弹','加固基地','加一条命','缩小车身','激光炮'];
+const ITEM_WEIGHTS=[3,2,2,2,2,1,2,3];        // 各道具出现的相对概率
 const HEAVY_CD=90, SPREAD=[-40,-20,0,20,40];   // 开花弹:冷却 1.5 秒,五个方向的角度
 
 /* ---------- 状态 ---------- */
 let grid=new Uint8Array(N*N);
 let state='title', stateT=0, tick=0;
 let stage=0, score=0, hi=0, lives=3;
-let player=null, enemies=[], bullets=[], booms=[], item=null, queue=[];
+let player=null, enemies=[], bullets=[], booms=[], items=[], crew=[], beams=[], queue=[];
 let spawnTimer=0, spawnIdx=0, freezeT=0, shovelT=0, respawnT=0, baseAlive=true;
 let toast='', toastT=0;
 
@@ -173,14 +174,14 @@ function makeTank(x,y,dir,isPlayer,type){
   return {x:x,y:y,dir:dir,isPlayer:isPlayer,type:type,
     hp:isPlayer?1:T.hp, speed:isPlayer?0.8:T.sp*(1+0.06*Math.floor(stage/MAPS.length)),
     spawnT:50, shieldT:0, level:0, cool:0, anim:0, flash:false,
-    aiT:0, fireT:40+Math.random()*60, stuck:0, alive:true, bullets:0, heavy:0};
+    aiT:0, fireT:40+Math.random()*60, stuck:0, alive:true, bullets:0, heavy:0, shrinkT:0, laserT:0};
 }
 function spawnPlayer(level){ player=makeTank(64,192,0,true,0); player.level=level; }
 
 function startGame(){ score=0; lives=3; stage=0; player=null; loadStage(); }
 function loadStage(){
   grid=buildMap(stage%MAPS.length);
-  baseAlive=true; enemies=[]; bullets=[]; booms=[]; item=null;
+  baseAlive=true; enemies=[]; bullets=[]; booms=[]; items=[]; crew=[]; beams=[];
   freezeT=0; shovelT=0; respawnT=0; spawnTimer=40; spawnIdx=0;
   queue=makeQueue(stage);
   spawnPlayer(player&&player.alive?player.level:0);
@@ -287,7 +288,8 @@ function updateBullet(b){
       }
     } else {
       const p=player;
-      if(p&&p.alive&&p.spawnT<=0&&b.x+2>p.x&&b.x-2<p.x+16&&b.y+2>p.y&&b.y-2<p.y+16){
+      const m=(p&&p.shrinkT>0)?4:0;      // 缩小后只有中间一小块会被打中
+      if(p&&p.alive&&p.spawnT<=0&&b.x+2>p.x+m&&b.x-2<p.x+16-m&&b.y+2>p.y+m&&b.y-2<p.y+16-m){
         killBullet(b,p.shieldT>0);
         if(p.shieldT<=0) killPlayer();
         return;
@@ -299,7 +301,7 @@ function updateBullet(b){
 /* ---------- 事件:击毁、道具 ---------- */
 function boom(x,y){ booms.push({x:x,y:y,t:0,max:26,big:true}); }
 function destroyEnemy(e){
-  e.alive=false; score+=TYPES[e.type].pts; boom(e.x+8,e.y+8); sfx('boom');
+  e.alive=false; score+=TYPES[e.type].pts; boom(e.x+8,e.y+8); sfx('boom'); spawnCrew(e.x+8,e.y+8);
   if(spawnTimer<40) spawnTimer=40;
 }
 function hitEnemy(e){
@@ -320,26 +322,75 @@ function destroyBase(){
 }
 function dropItem(){
   let x,y,n=0;
-  do{ x=8*(Math.random()*25|0); y=8*(Math.random()*23|0); n++; }while(n<20&&y>160&&x>72&&x<120);
-  item={x:x,y:y,kind:Math.random()*6|0,t:0};
+  do{ x=8*(Math.random()*25|0); y=8*(Math.random()*23|0); n++; }
+  while(n<30&&((y>160&&x>72&&x<120)||items.some(it=>Math.abs(it.x-x)<20&&Math.abs(it.y-y)<20)));
+  let r=Math.random()*ITEM_WEIGHTS.reduce((a,b)=>a+b,0), kind=0;
+  for(let i=0;i<ITEM_WEIGHTS.length;i++){ r-=ITEM_WEIGHTS[i]; if(r<0){ kind=i; break; } }
+  if(items.length>=2) items.shift();            // 场上最多同时两个,再掉就顶掉最早的
+  items.push({x:x,y:y,kind:kind,t:0});
   sfx('item');
 }
-function takeItem(){
-  const k=item.kind; item=null; score+=500; sfx(k===5?'life':'pick');
+function takeItem(it){
+  const k=it.kind; items.splice(items.indexOf(it),1); score+=500; sfx(k===5?'life':'pick');
   toast=ITEM_NAMES[k]; toastT=80;
   if(k===0) player.level=Math.min(3,player.level+1);
   else if(k===1) player.shieldT=600;
   else if(k===2) freezeT=600;
   else if(k===3) enemies.forEach(e=>{ if(e.alive&&e.spawnT<=0) destroyEnemy(e); });
   else if(k===4){ setRing(STEEL); shovelT=900; }
-  else lives++;
+  else if(k===5) lives++;
+  else if(k===6) player.shrinkT=900;            // 缩小 15 秒
+  else if(k===7) player.laserT=720;             // 激光 12 秒
+}
+
+/* ---------- 激光:瞬间打到场地边缘,穿过所有墙,不伤基地 ---------- */
+function fireLaser(t){
+  if(t.cool>0) return;
+  t.cool=22;
+  const cx=t.x+8, cy=t.y+8, d=t.dir;
+  let x0,y0,x1,y1;
+  if(d===0){ x0=cx-2; x1=cx+2; y0=0; y1=t.y; }
+  else if(d===2){ x0=cx-2; x1=cx+2; y0=t.y+16; y1=F; }
+  else if(d===1){ y0=cy-2; y1=cy+2; x0=t.x+16; x1=F; }
+  else { y0=cy-2; y1=cy+2; x0=0; x1=t.x; }
+  enemies.slice().forEach(e=>{
+    if(e.alive&&e.spawnT<=0&&e.x<x1&&e.x+16>x0&&e.y<y1&&e.y+16>y0){ hitEnemy(e); if(e.alive) hitEnemy(e); }
+  });
+  bullets.forEach(b=>{ if(!b.dead&&!b.player&&b.x>x0-2&&b.x<x1+2&&b.y>y0-2&&b.y<y1+2) killBullet(b,true); });
+  beams.push({x0:x0,y0:y0,x1:x1,y1:y1,t:0});
+  sfx('laser');
+}
+
+/* ---------- 逃跑的小人:敌方坦克被炸后跳出三个,四散逃跑,碰到可俘虏加分 ---------- */
+function spawnCrew(x,y){
+  if(crew.length>24) return;
+  const base=Math.random()*Math.PI*2, cols=['#ffd95a','#7fd1ff','#ff9ec4'];
+  for(let i=0;i<3;i++){
+    const a=base+i*Math.PI*2/3+(Math.random()-0.5)*0.8;
+    crew.push({x:x,y:y,vx:Math.cos(a)*0.7,vy:Math.sin(a)*0.7,t:0,col:cols[i],dead:false});
+  }
+}
+function updateCrew(){
+  for(let i=0;i<crew.length;i++){
+    const c=crew[i]; c.t++;
+    const nx=c.x+c.vx, ny=c.y+c.vy;
+    if(nx<1||ny<1||nx>F-1||ny>F-1||c.t>420){ c.dead=true; continue; }     // 跑出场外或时间到
+    const v=grid[Math.floor(ny/8)*N+Math.floor(nx/8)];
+    if(v===BRICK||v===STEEL||v===WATER||v===BASE){                         // 撞墙就换个方向跑
+      const a=Math.random()*Math.PI*2; c.vx=Math.cos(a)*0.7; c.vy=Math.sin(a)*0.7; continue;
+    }
+    c.x=nx; c.y=ny;
+    const p=player;
+    if(state==='play'&&p.alive&&p.spawnT<=0&&c.t>25&&c.x>p.x&&c.x<p.x+16&&c.y>p.y&&c.y<p.y+16){ c.dead=true; score+=50; sfx('crew'); }
+  }
+  crew=crew.filter(c=>!c.dead);
 }
 
 /* ---------- 敌人 ---------- */
 function spawnEnemy(){
   const type=queue.shift(), nth=20-queue.length;
   const e=makeTank([96,192,0][spawnIdx++%3],0,2,false,type);
-  e.flash=(nth===4||nth===11||nth===18);     // 第 4、11、18 辆带道具
+  e.flash=(nth%3===0);                       // 每三辆里有一辆带道具(一关 6 个)
   enemies.push(e);
 }
 function chooseDir(e){
@@ -377,12 +428,14 @@ function stepWorld(){
     if(p.spawnT>0){ if(--p.spawnT===0) p.shieldT=Math.max(p.shieldT,180); }
     else {
       if(p.shieldT>0) p.shieldT--;
+      if(p.shrinkT>0) p.shrinkT--;
+      if(p.laserT>0) p.laserT--;
       if(state==='play'){
         const d=curDir();
         if(d>=0){ setDir(p,d); tryMove(p); }
         if(input.b||input.hk.size) fireSpread(p);
-        if(input.a||input.fk.size) fire(p);
-        if(item&&Math.abs(p.x-item.x)<14&&Math.abs(p.y-item.y)<14) takeItem();
+        if(input.a||input.fk.size){ if(p.laserT>0) fireLaser(p); else fire(p); }
+        items.slice().forEach(it=>{ if(Math.abs(p.x-it.x)<14&&Math.abs(p.y-it.y)<14) takeItem(it); });
       }
     }
   } else if(state==='play'&&respawnT>0&&--respawnT===0) spawnPlayer(0);
@@ -398,7 +451,9 @@ function stepWorld(){
   }
   bullets=bullets.filter(b=>!b.dead);
   enemies=enemies.filter(e=>e.alive);
-  if(item&&++item.t>900) item=null;
+  items=items.filter(it=>++it.t<=900);
+  updateCrew();
+  beams=beams.filter(b=>++b.t<=8);
   for(let i=0;i<booms.length;i++) booms[i].t++;
   booms=booms.filter(b=>b.t<b.max);
   if(state==='play'&&!queue.length&&!enemies.length){ state='clear'; stateT=130; sfx('clear'); }
@@ -495,6 +550,8 @@ function sfx(n){
   else if(n==='pick') seq([523,659,784,1047],0.07);
   else if(n==='life') seq([784,988,1175,1568,1175,1568],0.08);
   else if(n==='pause') tone(660,0,0.07,'square',0.04);
+  else if(n==='laser') tone(1900,260,0.2,'sawtooth',0.05);
+  else if(n==='crew') tone(1200,1700,0.07,'square',0.03);
   else if(n==='intro') jingle([72,76,79,84,77,81,84,89,79,83,86,91,96,0,96],0.085);   // 开场小号角
   else if(n==='clear') seq([523,659,784,1047,1319],0.1);
   else if(n==='over') seq([392,330,262,196],0.18);
@@ -607,6 +664,7 @@ function drawTank(t){
   }
   const c=tankCol(t), m=ROT[t.dir];
   ctx.save(); ctx.translate(cx,cy); ctx.transform(m[0],m[1],m[2],m[3],0,0);
+  if(t.shrinkT>0&&!(t.shrinkT<120&&((tick>>2)&1))) ctx.scale(0.6,0.6);      // 缩小状态,快结束时闪回原大小
   ctx.fillStyle=c[1]; R(-8,-7,4,14); R(4,-7,4,14);                   // 履带
   ctx.fillStyle='#0b1218';
   const o=(t.anim>>2)&1;
@@ -634,7 +692,24 @@ function drawItem(it){
   else if(k===2){ ctx.fillStyle='#f4f7fb'; ctx.beginPath(); ctx.arc(x+8,y+8,5,0,7); ctx.fill(); ctx.fillStyle='#14212b'; R(x+7.5,y+4.5,1,4); R(x+7.5,y+7.5,3,1); }
   else if(k===3){ ctx.fillStyle='#ff6b4a'; ctx.beginPath(); ctx.arc(x+8,y+9.5,4,0,7); ctx.fill(); ctx.fillStyle='#ffd95a'; R(x+7,y+3,2,3); }
   else if(k===4){ ctx.fillStyle='#b8c3ce'; R(x+3,y+4,4,4); R(x+9,y+4,4,4); R(x+3,y+9,4,3); R(x+9,y+9,4,3); }
-  else { ctx.fillStyle='#1b7a52'; R(x+3,y+5,2,8); R(x+11,y+5,2,8); ctx.fillStyle='#3fd08f'; R(x+5,y+6,6,6); R(x+7,y+3,2,4); }
+  else if(k===5){ ctx.fillStyle='#1b7a52'; R(x+3,y+5,2,8); R(x+11,y+5,2,8); ctx.fillStyle='#3fd08f'; R(x+5,y+6,6,6); R(x+7,y+3,2,4); }
+  else if(k===6){ ctx.fillStyle='#3fd08f'; R(x+6,y+6,4,4); ctx.fillStyle='#ffd95a'; R(x+3,y+3,2,1); R(x+3,y+3,1,2); R(x+11,y+3,2,1); R(x+12,y+3,1,2); R(x+3,y+12,2,1); R(x+3,y+11,1,2); R(x+11,y+12,2,1); R(x+12,y+11,1,2); }
+  else { ctx.fillStyle='#2bd9ee'; R(x+6,y+3,4,10); ctx.fillStyle='#fff'; R(x+7,y+3,2,10); ctx.fillStyle='#7ff3ff'; R(x+4,y+12,8,1); }
+}
+function drawCrew(c){
+  if(c.t>340&&((tick>>2)&1)) return;
+  const x=Math.round(c.x)-1, y=Math.round(c.y)-3;
+  ctx.fillStyle='#ffd7b0'; R(x,y,3,2);                 // 头
+  ctx.fillStyle=c.col; R(x,y+2,3,2);                   // 身体
+  ctx.fillStyle='#f4f7fb';                             // 交替迈腿
+  if((c.t>>2)&1){ R(x,y+4,1,2); R(x+2,y+4,1,1); } else { R(x,y+4,1,1); R(x+2,y+4,1,2); }
+}
+function drawBeam(b){
+  ctx.globalAlpha=Math.max(0,1-b.t/9);
+  ctx.fillStyle='#2bd9ee'; R(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);
+  ctx.fillStyle='#fff';
+  if(b.x1-b.x0<=4) R(b.x0+1,b.y0,2,b.y1-b.y0); else R(b.x0,b.y0+1,b.x1-b.x0,2);
+  ctx.globalAlpha=1;
 }
 function drawBoom(b){
   const k=b.t/b.max, r=b.big?4+k*11:2+k*3.5;
@@ -672,10 +747,17 @@ function render(){
     const b=bullets[i]; ctx.fillStyle=b.free?'#ffb347':'#f4f7fb';
     if(b.ang) R(b.x-1.5,b.y-1.5,3,3); else if(b.dir&1) R(b.x-2,b.y-1,4,2); else R(b.x-1,b.y-2,2,4);
   }
+  for(let i=0;i<crew.length;i++) drawCrew(crew[i]);
   drawCells(true);
-  if(item) drawItem(item);
+  for(let i=0;i<items.length;i++) drawItem(items[i]);
   for(let i=0;i<booms.length;i++) drawBoom(booms[i]);
-  if(freezeT>0&&freezeT<600&&state==='play') text('定时 '+Math.ceil(freezeT/60),184,8,8,'#7fd1ff');
+  for(let i=0;i<beams.length;i++) drawBeam(beams[i]);
+  if(state==='play'){                       // 右上角:正在生效的道具和剩余秒数
+    let sy=8; const tag=(s,c)=>{ text(s,188,sy,8,c); sy+=10; };
+    if(freezeT>0) tag('定时 '+Math.ceil(freezeT/60),'#7fd1ff');
+    if(player.alive&&player.shrinkT>0) tag('缩小 '+Math.ceil(player.shrinkT/60),'#ffd95a');
+    if(player.alive&&player.laserT>0) tag('激光 '+Math.ceil(player.laserT/60),'#7ff3ff');
+  }
   if(state==='paused'){ ctx.fillStyle='rgba(0,0,0,.6)'; R(0,0,F,F); text('暂停',104,96,20,'#fff'); text('按 START 继续',104,120,9,'#d6e2ec'); }
   else if(state==='clear') text('过关!',104,100,20,'#ffd95a');
   else if(state==='over'){
@@ -802,8 +884,8 @@ try{
 
 // 调试入口:自动化测试用
 window.__tank={update:update,render:render,syncDom:syncDom,layout:layout,start:pressStart,select:pressSelect,input:input,mapBlocked:mapBlocked,
-  peek:()=>({state:state,stateT:stateT,stage:stage,score:score,lives:lives,player:player,enemies:enemies,bullets:bullets,queue:queue,grid:grid,item:item,baseAlive:baseAlive}),
-  poke:o=>{ if('clear' in o){ queue=[]; enemies.forEach(e=>{ e.alive=false; }); } if('lives' in o) lives=o.lives; if('muted' in o) sndMode=o.muted?2:0; if('level' in o&&player) player.level=o.level; if('shield' in o&&player) player.shieldT=o.shield; }};
+  peek:()=>({state:state,stateT:stateT,stage:stage,score:score,lives:lives,player:player,enemies:enemies,bullets:bullets,queue:queue,grid:grid,item:items[0]||null,items:items,crew:crew,beams:beams,baseAlive:baseAlive}),
+  poke:o=>{ if('clear' in o){ queue=[]; enemies.forEach(e=>{ e.alive=false; }); } if('lives' in o) lives=o.lives; if('muted' in o) sndMode=o.muted?2:0; if('level' in o&&player) player.level=o.level; if('shield' in o&&player) player.shieldT=o.shield; if('laser' in o&&player) player.laserT=o.laser; if('shrink' in o&&player) player.shrinkT=o.shrink; if('drop' in o) dropItem(); }};
 })();
 </script>
 </body>
