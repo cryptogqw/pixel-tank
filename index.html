@@ -114,7 +114,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--shell);color:var
 
 /* ---------- 常量与关卡 ---------- */
 const N=26, F=208;                       // 26×26 个 8 像素小格,场地 208×208
-const EMPTY=0,BRICK=1,STEEL=2,WATER=3,FOREST=4,BASE=6;
+const EMPTY=0,BRICK=1,STEEL=2,WATER=3,FOREST=4,RBRICK=5,BASE=6;   // RBRICK:加强砖,要打三枪
 const DX=[0,1,0,-1], DY=[-1,0,1,0];      // 方向:0 上 1 右 2 下 3 左
 const STEP=1000/60;
 
@@ -135,12 +135,13 @@ const RING=[[11,23],[12,23],[13,23],[14,23],[11,24],[11,25],[14,24],[14,25]];   
 const TYPES=[{sp:.45,bs:2,hp:1,pts:100},{sp:.9,bs:2,hp:1,pts:200},{sp:.55,bs:4,hp:1,pts:300},{sp:.4,bs:2,hp:4,pts:400}];
 const ITEM_NAMES=['火力升级','护盾','定时','炸弹','加固基地','加一条命','缩小车身','激光炮'];
 const ITEM_WEIGHTS=[3,2,2,2,2,1,2,3];        // 各道具出现的相对概率
-const HEAVY_CD=90, SPREAD=[-40,-20,0,20,40];   // 开花弹:冷却 1.5 秒,五个方向的角度
+const HEAVY_CD=45, SPREAD=[-40,-20,0,20,40];   // 开花弹:冷却 0.75 秒,五个方向的角度
 
 /* ---------- 状态 ---------- */
-let grid=new Uint8Array(N*N);
+let grid=new Uint8Array(N*N), cellHp=new Uint8Array(N*N);   // cellHp:加强砖剩余的耐久
 let state='title', stateT=0, tick=0;
-let stage=0, score=0, hi=0, lives=3;
+const START_LIVES=30;
+let stage=0, score=0, hi=0, lives=START_LIVES;
 let player=null, enemies=[], bullets=[], booms=[], items=[], crew=[], beams=[], queue=[];
 let spawnTimer=0, spawnIdx=0, freezeT=0, shovelT=0, respawnT=0, baseAlive=true;
 let toast='', toastT=0;
@@ -153,11 +154,11 @@ function buildMap(i){
   for(let r=0;r<13;r++) for(let c=0;c<13;c++) put(c,r,code[m[r][c]]||EMPTY);
   // 出生点和基地周围保持空地
   [[0,0],[6,0],[12,0],[4,12],[8,12],[5,11],[6,11],[7,11],[5,12],[6,12],[7,12]].forEach(p=>put(p[0],p[1],EMPTY));
-  RING.forEach(p=>{ g[p[1]*N+p[0]]=BRICK; });
+  RING.forEach(p=>{ g[p[1]*N+p[0]]=RBRICK; });      // 基地外圈用加强砖
   g[24*N+12]=g[24*N+13]=g[25*N+12]=g[25*N+13]=BASE;
   return g;
 }
-function setRing(v){ if(baseAlive) RING.forEach(p=>{ grid[p[1]*N+p[0]]=v; }); }
+function setRing(v){ if(baseAlive) RING.forEach(p=>{ const i=p[1]*N+p[0]; grid[i]=v; cellHp[i]=v===RBRICK?3:0; }); }
 
 function makeQueue(s){
   const q=[], fast=Math.min(2+2*s,7), power=Math.min(1+s,6), armor=Math.min(s,5);
@@ -178,9 +179,10 @@ function makeTank(x,y,dir,isPlayer,type){
 }
 function spawnPlayer(level){ player=makeTank(64,192,0,true,0); player.level=level; }
 
-function startGame(){ score=0; lives=3; stage=0; player=null; loadStage(); }
+function startGame(){ score=0; lives=START_LIVES; stage=0; player=null; loadStage(); }
 function loadStage(){
   grid=buildMap(stage%MAPS.length);
+  cellHp=new Uint8Array(N*N); RING.forEach(p=>{ cellHp[p[1]*N+p[0]]=3; });
   baseAlive=true; enemies=[]; bullets=[]; booms=[]; items=[]; crew=[]; beams=[];
   freezeT=0; shovelT=0; respawnT=0; spawnTimer=40; spawnIdx=0;
   queue=makeQueue(stage);
@@ -199,7 +201,7 @@ function mapBlocked(x,y){
   const c0=Math.floor(x/8), c1=Math.floor((x+15.999)/8), r0=Math.floor(y/8), r1=Math.floor((y+15.999)/8);
   for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++){
     const v=grid[r*N+c];
-    if(v===BRICK||v===STEEL||v===WATER||v===BASE) return true;
+    if(v===BRICK||v===RBRICK||v===STEEL||v===WATER||v===BASE) return true;
   }
   return false;
 }
@@ -265,6 +267,10 @@ function hitCell(c,r,b){
   if(c<0||r<0||c>=N||r>=N) return false;
   const i=r*N+c, v=grid[i];
   if(v===BRICK){ grid[i]=EMPTY; if(b.player) sfx('brick'); return true; }
+  if(v===RBRICK){                                   // 加强砖:每枪掉一点耐久,第三枪才碎
+    if(cellHp[i]>1){ cellHp[i]--; sfx('tink'); } else { cellHp[i]=0; grid[i]=EMPTY; sfx('brick'); }
+    return true;
+  }
   if(v===STEEL){ if(b.power) grid[i]=EMPTY; if(b.player) sfx('tink'); return true; }
   if(v===BASE){ destroyBase(); return true; }
   return false;
@@ -376,7 +382,7 @@ function updateCrew(){
     const nx=c.x+c.vx, ny=c.y+c.vy;
     if(nx<1||ny<1||nx>F-1||ny>F-1||c.t>420){ c.dead=true; continue; }     // 跑出场外或时间到
     const v=grid[Math.floor(ny/8)*N+Math.floor(nx/8)];
-    if(v===BRICK||v===STEEL||v===WATER||v===BASE){                         // 撞墙就换个方向跑
+    if(v===BRICK||v===RBRICK||v===STEEL||v===WATER||v===BASE){              // 撞墙就换个方向跑
       const a=Math.random()*Math.PI*2; c.vx=Math.cos(a)*0.7; c.vy=Math.sin(a)*0.7; continue;
     }
     c.x=nx; c.y=ny;
@@ -416,7 +422,7 @@ function updateEnemy(e){
 /* ---------- 主更新 ---------- */
 function stepWorld(){
   if(freezeT>0) freezeT--;
-  if(shovelT>0&&--shovelT===0) setRing(BRICK);
+  if(shovelT>0&&--shovelT===0) setRing(RBRICK);
   if(state==='play'){
     spawnTimer--;
     if(spawnTimer<=0&&queue.length&&enemies.length<4){ spawnEnemy(); spawnTimer=Math.max(80,170-stage*10); }
@@ -618,6 +624,15 @@ function brick(x,y){
   ctx.fillStyle='#e08a4a'; R(x,y,8,1); R(x,y+4,8,1);
   ctx.fillStyle='#5a260a'; R(x,y+3,8,1); R(x,y+7,8,1); R(x+3,y,1,3); R(x+7,y+4,1,3);
 }
+function rbrick(x,y,hp){                 // 加强砖:深色带铆钉,被打中后出现裂纹
+  ctx.fillStyle='#8a3414'; R(x,y,8,8);
+  ctx.fillStyle='#d9a066'; R(x,y,8,1); R(x,y,1,8);
+  ctx.fillStyle='#3d1505'; R(x,y+7,8,1); R(x+7,y,1,8);
+  ctx.fillStyle='#f1d9a7'; R(x+2,y+2,1,1); R(x+5,y+5,1,1);
+  ctx.fillStyle='#000';
+  if(hp<=2){ R(x+3,y+1,1,2); R(x+4,y+3,1,2); }
+  if(hp<=1){ R(x+1,y+5,2,1); R(x+5,y+2,2,1); R(x+3,y+5,1,2); }
+}
 function steel(x,y){
   ctx.fillStyle='#5f6b77'; R(x,y,8,8);
   ctx.fillStyle='#b8c3ce'; R(x,y,7,7);
@@ -638,7 +653,7 @@ function drawCells(forest){
     const v=grid[r*N+c]; if(!v) continue;
     const x=c*8, y=r*8;
     if(forest){ if(v===FOREST) tree(x,y); }
-    else if(v===BRICK) brick(x,y); else if(v===STEEL) steel(x,y); else if(v===WATER) water(x,y);
+    else if(v===BRICK) brick(x,y); else if(v===RBRICK) rbrick(x,y,cellHp[r*N+c]); else if(v===STEEL) steel(x,y); else if(v===WATER) water(x,y);
   }
 }
 function drawBase(){
