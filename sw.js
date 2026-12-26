@@ -1,6 +1,6 @@
 // 离线支持:优先走网络(保证总能拿到最新版),断网时用上次缓存的版本
-const CACHE = 'pixel-tank-v1';
-const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+const CACHE = 'pixel-tank-v2';
+const FILES = ['./', 'index.html', 'snake/', 'snake/index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

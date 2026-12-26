@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>彩蛇竞技场</title>
+<meta name="claude:search" content="彩蛇竞技场是一款单机的多蛇乱斗贪吃蛇游戏,单个网页文件,手机和平板离线可玩。用摇杆控制一条彩色小蛇在大地图里吃大小不同的彩豆变长,蛇头有猫、熊、兔子、青蛙等八种样子,地上有磁铁、护盾、疾风、双倍四种道具,按住加速键冲刺,让别的蛇撞上自己的身体就能击败它们。有无尽模式和三分钟限时模式,带排行榜、小地图和电脑对手,玩法类似贪吃蛇大作战这类 io 游戏。">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="彩蛇竞技场">
+<meta name="theme-color" content="#eef3f9">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<style>
+:root{ /* 布局:全屏画布是游戏世界;信息栏、排行榜、加速键浮在上面;菜单和结算是居中的卡片。单一浅色主题。 */
+  --bg:#eef3f9; --out:#cdd8e6; --grid:#dde6f1; --ink:#1f2a44; --mute:#6b7a99; --panel:rgba(255,255,255,.9);
+  --a1:#ff5a7a; --a2:#2bb7ff; --gold:#ffb400;
+  --font:"PingFang SC","HarmonyOS Sans SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font);overscroll-behavior:none;touch-action:none}
+button{font-family:inherit;touch-action:manipulation}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#cv{position:fixed;inset:0;display:block;touch-action:none}
+</style>
+<canvas id="cv" aria-label="游戏画面"></canvas>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;
+  padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 10px)}
+#stats{display:flex;gap:6px;position:absolute;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 8px)}
+.chip{background:var(--panel);border-radius:12px;padding:4px 10px 5px;box-shadow:0 2px 0 rgba(31,42,68,.14);
+  font-size:11px;color:var(--mute);display:flex;flex-direction:column;align-items:center;min-width:50px}
+.chip b{font-size:18px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+#board{position:absolute;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 8px);
+  margin:0;padding:6px 10px;list-style:none;background:var(--panel);border-radius:12px;box-shadow:0 2px 0 rgba(31,42,68,.14);
+  font-size:12px;width:min(42vw,150px)}
+#board li{display:flex;gap:6px;align-items:center;line-height:1.6}
+#board i{font-style:normal;width:1.3em;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+#board span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#board b{font-variant-numeric:tabular-nums}
+#board li.me{color:var(--a1);font-weight:700}
+#board li.me i{color:var(--a1)}
+#topBtns{position:absolute;left:calc(env(safe-area-inset-left) + 104px);top:calc(env(safe-area-inset-top) + 62px);display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.ib{width:36px;height:36px;border-radius:50%;border:0;padding:0;background:var(--panel);color:var(--ink);font-size:14px;font-weight:800;
+  box-shadow:0 2px 0 rgba(31,42,68,.18)}
+.ib.off{color:#b3bdd0;text-decoration:line-through}
+#feed{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 150px);transform:translateX(-50%);
+  display:flex;flex-direction:column;gap:4px;align-items:center;font-size:12px}
+#feed div{background:rgba(31,42,68,.74);color:#fff;border-radius:10px;padding:3px 10px;white-space:nowrap}
+#feed div.me{background:var(--a1)}
+#boost{position:absolute;right:calc(env(safe-area-inset-right) + 22px);bottom:calc(env(safe-area-inset-bottom) + 36px);
+  width:min(24vw,108px);height:min(24vw,108px);border-radius:50%;background:var(--gold);color:#5a3d00;
+  display:grid;place-items:center;font-size:17px;font-weight:800;letter-spacing:.08em;
+  box-shadow:0 6px 0 #c48a00,inset 0 3px 0 rgba(255,255,255,.4);pointer-events:auto;touch-action:none;cursor:pointer}
+#boost.on{transform:translateY(4px);box-shadow:0 2px 0 #c48a00}
+</style>
+<div id="hud" hidden>
+  <div id="stats">
+    <div class="chip"><span>长度</span><b id="sLen">10</b></div>
+    <div class="chip"><span>击败</span><b id="sKill">0</b></div>
+    <div class="chip" id="timeBox" hidden><span>剩余</span><b id="sTime">3:00</b></div>
+  </div>
+  <ol id="board" aria-label="排行榜"></ol>
+  <div id="topBtns">
+    <button class="ib" id="bPause" aria-label="暂停">Ⅱ</button>
+    <button class="ib" id="bSnd" aria-label="声音开关">♪</button>
+  </div>
+  <div id="feed" aria-live="polite"></div>
+  <div id="boost" role="button" aria-label="按住加速">加速</div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(238,243,249,.5)}
+.card{background:#fff;border-radius:26px;padding:22px 22px 20px;width:min(92vw,372px);max-height:96%;overflow:auto;text-align:center;
+  display:flex;flex-direction:column;gap:13px;box-shadow:0 0 0 3px var(--ink),0 10px 0 3px rgba(31,42,68,.16)}
+.card h1{margin:0;font-size:36px;line-height:1.1;letter-spacing:.06em;font-weight:900;color:var(--ink);text-wrap:balance}
+.card h1 em{font-style:normal;color:var(--a1)}
+.card h2{margin:0;font-size:26px;font-weight:900;letter-spacing:.04em}
+.sub{margin:0;font-size:12px;color:var(--mute);letter-spacing:.04em}
+.hint{margin:0;font-size:13px;line-height:1.6;color:var(--mute);text-align:left}
+.lab{font-size:12px;color:var(--mute);margin:2px 0 -4px}
+.skins{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.sk{width:31px;height:31px;border-radius:50%;border:3px solid #fff;padding:0;box-shadow:0 0 0 2px #c9d3e2;cursor:pointer}
+.sk.on{box-shadow:0 0 0 3px var(--ink)}
+.hd{width:31px;height:31px;border-radius:50%;border:0;padding:0;background:#f1f5fa center/165% no-repeat;box-shadow:0 0 0 2px #c9d3e2;cursor:pointer}
+.hd.on{box-shadow:0 0 0 3px var(--ink);background-color:#fff}
+.btn{border:0;border-radius:16px;padding:13px 10px 14px;font-size:17px;font-weight:800;color:#fff;background:var(--a1);box-shadow:0 5px 0 #c93a58;cursor:pointer}
+.btn small{display:block;font-size:11px;font-weight:600;opacity:.9;margin-top:2px}
+.btn.b2{background:var(--a2);box-shadow:0 5px 0 #1487c4}
+.btn.b3{background:#e9eef6;color:var(--ink);box-shadow:0 5px 0 #c3cede}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(31,42,68,.3)}
+.btn:focus-visible,.sk:focus-visible,.hd:focus-visible,.ib:focus-visible{outline:3px solid var(--a2);outline-offset:2px}
+.res{display:flex;gap:8px;justify-content:center}
+.res .chip{background:#f1f5fa;box-shadow:none;min-width:74px;padding:7px 8px}
+.res .chip b{font-size:22px}
+</style>
+<div class="ov" id="menu">
+  <div class="card">
+    <p class="sub">制作者:暴走恭亲王</p>
+    <h1>彩蛇<em>竞技场</em></h1>
+    <p class="hint">拖动屏幕控制方向,吃彩豆变长。让别的蛇的头撞上你的身体就能击败它,它会变成一路彩豆。自己的头别撞到别人和围墙。按住"加速"冲刺,但会消耗长度。大彩豆分数更高,地上还有磁铁、护盾、疾风、双倍四种道具。</p>
+    <div class="lab">选一条蛇</div>
+    <div class="skins" id="skins"></div>
+    <div class="lab">选一个头</div>
+    <div class="skins" id="heads"></div>
+    <button class="btn" id="bEndless">无尽模式<small>被击败就结束,看能长到多长</small></button>
+    <button class="btn b2" id="bTimed">限时模式<small>三分钟,可以复活,比最后排名</small></button>
+    <p class="sub" id="best">还没有记录</p>
+  </div>
+</div>
+<div class="ov" id="over" hidden>
+  <div class="card">
+    <h2 id="oTitle">被击败了</h2>
+    <p class="sub" id="oSub"></p>
+    <div class="res">
+      <div class="chip"><span>长度</span><b id="oLen">0</b></div>
+      <div class="chip"><span>击败</span><b id="oKill">0</b></div>
+      <div class="chip"><span id="oRankLab">最高排名</span><b id="oRank">-</b></div>
+    </div>
+    <p class="sub" id="oBest"></p>
+    <button class="btn" id="bAgain">再来一局</button>
+    <button class="btn b3" id="bHome">回到主菜单</button>
+  </div>
+</div>
+<div class="ov" id="pause" hidden>
+  <div class="card">
+    <h2>暂停</h2>
+    <button class="btn" id="bResume">继续游戏</button>
+    <button class="btn b3" id="bQuit">回到主菜单</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- 常量 ---------- */
+const W=3000, H=3000;                 // 世界大小(像素)
+const STEP=4;                         // 蛇身轨迹点的间距
+const CELL=64, GC=Math.ceil(W/CELL), GR=Math.ceil(H/CELL);   // 碰撞用的空间网格
+const BOTS=17, FOOD_N=420, BASE=150, BOOST_MUL=1.85, TIMED_SEC=180;
+// 每条蛇的配色:[主色, 条纹色, 描边色]
+const SKINS=[['#ff5a7a','#ffd1da','#a02846'],['#2bb7ff','#d3f0ff','#1672a8'],['#31c48d','#d0f5e6','#1b7d58'],['#ffb400','#fff0c2','#a87400'],
+  ['#9b6bff','#e6dbff','#5b36b3'],['#ff8a3d','#ffe1cc','#b0531a'],['#3d4f7a','#b9c6e6','#1f2a44'],['#ff4fc3','#ffd3f1','#a82a7c']];
+const FCOL=['#ff5a7a','#2bb7ff','#31c48d','#ffb400','#9b6bff','#ff8a3d','#ff4fc3','#19c2c2'];
+const PAL=FCOL.concat(SKINS.map(k=>k[0]));        // 彩豆用的颜色表:8 种普通色 + 8 种蛇身主色
+const HEAD_NAMES=['小蛇','猫咪','小熊','兔子','青蛙','小猪','小鸡','狐狸'];
+const ITEMS=[                                     // 道具:名字、说明、持续秒数、颜色
+  {k:'mag',name:'磁铁',tip:'远处的彩豆也会被吸过来',dur:10,col:'#ff5a7a'},
+  {k:'shield',name:'护盾',tip:'撞到别的蛇不会输',dur:8,col:'#2bb7ff'},
+  {k:'speed',name:'疾风',tip:'跑得更快,加速不掉长度',dur:7,col:'#ffb400'},
+  {k:'dbl',name:'双倍',tip:'吃彩豆分数翻倍',dur:12,col:'#9b6bff'}];
+const ITEM_N=7;
+const FONT='"PingFang SC","HarmonyOS Sans SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif';
+const NAMES=['蛇皮走位','小青龙','面条君','麻花辫','长长久久','别追我','吃货本货','一条咸鱼','绕你三圈','弯弯绕','小辣条','滑溜溜',
+  '碰瓷专家','转圈圈','躺赢选手','路过打酱油','慢吞吞','嗖嗖嗖','芝麻球','奶茶三分糖','摸鱼冠军','熬夜选手','不吃香菜','橘猫胖胖',
+  '年糕','汤圆','糯米团','豆沙包','今天也很饿','急转弯','小旋风','大胃王','软绵绵','贴边走','弹簧','甜甜圈'];
+
+/* ---------- 状态 ---------- */
+let state='menu', mode='endless', timeLeft=0, clock=0;
+let snakes=[], foods=[], items=[], itemT=0, natural=0, parts=[], player=null, skinPick=0, headPick=0;
+let deadT=0, deaths=0, bestRank=99, boardT=0, feed=[], feedDirty=false, camBot=null;
+const dbg={wall:0,body:0,head:0};
+const cam={x:W/2,y:H/2,s:1};
+const input={ta:0,boost:false,joy:null,keys:{},kboost:false,mboost:false,bboost:false};
+let best={len:0,kills:0};
+try{ const b=JSON.parse(localStorage.getItem('snake-arena-best')||'null'); if(b&&b.len>0) best=b; }catch(e){}
+
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.random()*a.length|0];
+
+/* ---------- 彩豆:小豆最多(1 分),中豆(3 分)和大豆(8 分)少一些 ---------- */
+function foodR(v){ return v<=1?4.2:(v<=3?6.5:Math.min(13,8+Math.sqrt(v)*0.9)); }
+function addFood(x,y,v,ci,nat){
+  if(x<12)x=12; else if(x>W-12)x=W-12; if(y<12)y=12; else if(y>H-12)y=H-12;
+  foods.push({x:x,y:y,v:v,r:foodR(v),ci:ci<0?(Math.random()*FCOL.length|0):ci,nat:!!nat});
+  if(nat) natural++;
+}
+function scatter(){ const q=Math.random(); addFood(rnd(40,W-40),rnd(40,H-40),q<0.78?1:(q<0.95?3:8),-1,true); }
+
+/* ---------- 道具 ---------- */
+function addItem(){ items.push({x:rnd(150,W-150),y:rnd(150,H-150),t:Math.random()*ITEMS.length|0,ph:rnd(0,6.28)}); }
+
+/* ---------- 蛇 ---------- */
+function sizeOf(s){ s.len=110+s.score*4; s.r=9+Math.min(15,Math.sqrt(s.score)*0.45); }
+function makeSnake(name,skinI,isPlayer,score,head){
+  const s={name:name,skinI:skinI,skin:SKINS[skinI],head:head,fx:{mag:0,shield:0,speed:0,dbl:0},label:null,isPlayer:isPlayer,score:score,x:0,y:0,a:0,ta:0,pts:[],acc:0,alive:true,inv:2.5,
+    boost:false,boosting:false,drain:0,kills:0,r:9,len:110,
+    thinkT:Math.random()*0.2,wander:Math.random()*6.28,aggr:Math.random(),boostT:0,turnPref:0,atkT:0,atkCd:rnd(1,5),respawn:0};
+  place(s); makeLabel(s); return s;
+}
+function makeLabel(s){                            // 名字只画一次存成小图,之后每帧直接贴
+  const c=document.createElement('canvas'), g=c.getContext('2d');
+  g.font='700 24px '+FONT;
+  const w=Math.ceil((g.measureText(s.name)||0).width||s.name.length*24)+8;
+  c.width=w; c.height=32;
+  g.font='700 24px '+FONT; g.textAlign='center'; g.textBaseline='middle';
+  g.fillStyle=s.isPlayer?'#ff5a7a':'rgba(31,42,68,.78)'; g.fillText(s.name,w/2,17);
+  s.label=c;
+}
+function place(s){
+  let x=W/2,y=H/2;
+  for(let t=0;t<40;t++){
+    x=rnd(320,W-320); y=rnd(320,H-320);
+    let ok=true;
+    if(!s.isPlayer&&player&&player.alive&&(x-player.x)*(x-player.x)+(y-player.y)*(y-player.y)<650*650) ok=false;
+    for(let i=0;i<snakes.length&&ok;i++){ const o=snakes[i]; if(o!==s&&o.alive&&(x-o.x)*(x-o.x)+(y-o.y)*(y-o.y)<260*260) ok=false; }
+    if(ok&&probe(x,y,90,-1)>=0) ok=false;            // 别出生在别的蛇身上
+    if(ok) break;
+  }
+  s.fx.mag=s.fx.shield=s.fx.speed=s.fx.dbl=0;
+  s.x=x; s.y=y; s.a=Math.atan2(H/2-y,W/2-x)+rnd(-1,1); s.ta=s.a; s.wander=s.a; s.acc=0; sizeOf(s);
+  const n=Math.ceil(s.len/STEP), ca=Math.cos(s.a), sa=Math.sin(s.a);
+  s.pts=new Array(n*2);                          // 出生时身体先蜷在身后,走起来再慢慢展开
+  for(let i=0;i<n;i++){ const d=(n-i)*0.6; s.pts[i*2]=x-ca*d; s.pts[i*2+1]=y-sa*d; }
+}
+function resetBot(s){
+  for(let t=0;t<12;t++){ s.name=pick(NAMES); if(!snakes.some(o=>o!==s&&o.name===s.name)) break; }      // 尽量不重名
+  s.skinI=Math.random()*SKINS.length|0; s.skin=SKINS[s.skinI]; s.head=Math.random()*HEAD_NAMES.length|0;
+  s.score=Math.random()<0.22?Math.round(rnd(120,380)):Math.round(rnd(0,60));
+  s.alive=true; s.inv=2.5; s.kills=0; s.boost=false; s.boostT=0; s.drain=0; s.aggr=Math.random(); s.atkT=0; s.atkCd=rnd(1,5);
+  place(s); makeLabel(s);
+}
+function stepSnake(s,dt){
+  if(s.inv>0) s.inv-=dt;
+  const fx=s.fx;
+  if(fx.mag>0) fx.mag-=dt; if(fx.shield>0) fx.shield-=dt; if(fx.speed>0) fx.speed-=dt; if(fx.dbl>0) fx.dbl-=dt;
+  const rate=4.4/(1+(s.r-9)/26);                 // 越大转弯越慢
+  let d=s.ta-s.a; d=Math.atan2(Math.sin(d),Math.cos(d));
+  const m=rate*dt; s.a+=d>m?m:(d<-m?-m:d);
+  const boosting=s.boost&&s.score>4;
+  const dist=BASE*(boosting?BOOST_MUL:1)*(fx.speed>0?1.3:1)*dt, ca=Math.cos(s.a), sa=Math.sin(s.a);
+  s.x+=ca*dist; s.y+=sa*dist; s.acc+=dist;
+  while(s.acc>=STEP){ s.acc-=STEP; s.pts.push(s.x-ca*s.acc,s.y-sa*s.acc); }
+  if(boosting&&fx.speed<=0){                      // 加速会掉长度,尾巴甩下小彩豆(有疾风道具时不掉)
+    s.drain+=dt;
+    if(s.drain>=0.2){ s.drain=0; s.score=Math.max(0,s.score-1); addFood(s.pts[0],s.pts[1],1,8+s.skinI,false); }
+  }
+  s.boosting=boosting;
+  sizeOf(s);
+  const max=Math.ceil(s.len/STEP)*2;
+  if(s.pts.length>max) s.pts.splice(0,s.pts.length-max);
+}
+
+/* ---------- 空间网格:每帧把所有蛇身的点放进格子,碰撞和电脑避障都查它 ---------- */
+const cells=[]; for(let i=0;i<GC*GR;i++) cells.push([]);
+let hitJ=0;
+function ins(si,x,y,j){
+  const cx=x/CELL|0, cy=y/CELL|0;
+  if(x<0||y<0||cx>=GC||cy>=GR) return;
+  cells[cy*GC+cx].push(si,x,y,j);
+}
+function buildGrid(){
+  for(let i=0;i<cells.length;i++) if(cells[i].length) cells[i].length=0;
+  for(let si=0;si<snakes.length;si++){
+    const s=snakes[si]; if(!s.alive) continue;
+    const p=s.pts;
+    ins(si,s.x,s.y,p.length);
+    for(let j=p.length-2;j>=0;j-=6) ins(si,p[j],p[j+1],j);
+  }
+}
+function probe(x,y,rad,self){                    // (x,y) 附近有没有别的蛇的身体;返回那条蛇的编号或 -1
+  const x0=Math.max(0,(x-rad-26)/CELL|0), x1=Math.min(GC-1,(x+rad+26)/CELL|0);
+  const y0=Math.max(0,(y-rad-26)/CELL|0), y1=Math.min(GR-1,(y+rad+26)/CELL|0);
+  for(let cy=y0;cy<=y1;cy++) for(let cx=x0;cx<=x1;cx++){
+    const c=cells[cy*GC+cx];
+    for(let k=0;k<c.length;k+=4){
+      const si=c[k]; if(si===self) continue;
+      const o=snakes[si]; if(!o||!o.alive||o.inv>0) continue;
+      const dx=c[k+1]-x, dy=c[k+2]-y, rr=rad+o.r*0.85;
+      if(dx*dx+dy*dy<rr*rr){ hitJ=c[k+3]; return si; }
+    }
+  }
+  return -1;
+}
+
+/* ---------- 电脑蛇的思考 ---------- */
+function think(s,si,dt){
+  s.thinkT-=dt; if(s.boostT>0) s.boostT-=dt; if(s.atkCd>0) s.atkCd-=dt; if(s.atkT>0) s.atkT-=dt;
+  s.boost=s.boostT>0&&s.score>14;
+  if(s.thinkT>0) return;
+  s.thinkT=rnd(0.07,0.14);
+  const ca=Math.cos(s.a), sa=Math.sin(s.a);
+  // 1. 离墙太近就拐回来
+  const m=100+s.r*3; let wx=0, wy=0;
+  if(s.x<m) wx=1; else if(s.x>W-m) wx=-1;
+  if(s.y<m) wy=1; else if(s.y>H-m) wy=-1;
+  if(wx||wy){ s.ta=Math.atan2(wy||sa*0.35,wx||ca*0.35); s.wander=s.ta; return; }
+  // 2. 前方有别的蛇身就躲(加速时看得更远,左右斜前方也看)
+  const fast=(s.boosting||s.fx.speed>0)?55:0, L1=s.r*2+26, L2=s.r*2+74+fast, rad=s.r+9;
+  const ahead=probe(s.x+ca*L1,s.y+sa*L1,rad,si)>=0||probe(s.x+ca*L2,s.y+sa*L2,rad,si)>=0;
+  const la=s.a-0.75, ra=s.a+0.75;
+  const lb=probe(s.x+Math.cos(la)*L1*1.25,s.y+Math.sin(la)*L1*1.25,rad,si)>=0;
+  const rb=probe(s.x+Math.cos(ra)*L1*1.25,s.y+Math.sin(ra)*L1*1.25,rad,si)>=0;
+  if(ahead||lb||rb){
+    if(!s.turnPref) s.turnPref=Math.random()<0.5?-1:1;
+    if(lb&&!rb) s.turnPref=1; else if(rb&&!lb) s.turnPref=-1;
+    s.ta=s.a+s.turnPref*(ahead?1.7:0.9);
+    s.wander=s.ta; s.atkT=0; s.boostT=0; return;
+  }
+  s.turnPref=0;
+  let want=null;
+  // 3. 好斗的蛇会冲到别人前面去拦路
+  if(s.aggr>0.62&&s.score>40&&(s.atkT>0||s.atkCd<=0)){
+    let o=null, bd=280*280;
+    for(let i=0;i<snakes.length;i++){
+      const t=snakes[i]; if(t===s||!t.alive||t.inv>0) continue;
+      const d=(t.x-s.x)*(t.x-s.x)+(t.y-s.y)*(t.y-s.y); if(d<bd){ bd=d; o=t; }
+    }
+    if(o){
+      if(s.atkT<=0){ s.atkT=2; s.atkCd=rnd(6,12); }
+      const d=Math.sqrt(bd), lead=90+d*0.7;
+      want=Math.atan2(o.y+Math.sin(o.a)*lead-s.y,o.x+Math.cos(o.a)*lead-s.x);
+      if(d<230&&d>70) s.boostT=0.3;
+    }
+  }
+  // 4. 找附近最划算的彩豆
+  if(want===null){
+    let bf=null, bs=0;
+    for(let i=0;i<foods.length;i++){
+      const f=foods[i], dx=f.x-s.x, dy=f.y-s.y;
+      if(dx>300||dx<-300||dy>300||dy<-300) continue;
+      const d=Math.sqrt(dx*dx+dy*dy), front=(dx*ca+dy*sa)/(d+1);
+      const sc=f.v/(d+40)*(front>-0.2?1:0.3);
+      if(sc>bs){ bs=sc; bf=f; }
+    }
+    for(let i=0;i<items.length;i++){               // 道具比彩豆更值得绕路
+      const it=items[i], dx=it.x-s.x, dy=it.y-s.y;
+      if(dx>380||dx<-380||dy>380||dy<-380) continue;
+      const sc=12/(Math.sqrt(dx*dx+dy*dy)+40);
+      if(sc>bs){ bs=sc; bf=it; }
+    }
+    if(bf){ want=Math.atan2(bf.y-s.y,bf.x-s.x); if(bf.v>=3&&s.score>30) s.boostT=0.2; }
+  }
+  if(want!==null){                                 // 想去的方向上有蛇身就先不拐
+    const wc=Math.cos(want), ws=Math.sin(want);
+    if(probe(s.x+wc*L1,s.y+ws*L1,rad,si)>=0||probe(s.x+wc*L2,s.y+ws*L2,rad,si)>=0){ s.boostT=0; s.ta=s.a; }
+    else s.ta=want;
+    s.wander=s.ta; return;
+  }
+  // 5. 没事就闲逛
+  s.wander+=rnd(-0.5,0.5); s.ta=s.wander;
+}
+
+/* ---------- 击败、掉落 ---------- */
+function kill(s,k){
+  if(!s.alive) return;
+  s.alive=false;
+  if(!s.isPlayer){ if(!k) dbg.wall++; else if(k.pts.length-hitJ<=14) dbg.head++; else dbg.body++; }
+  const p=s.pts, n=p.length>>1, gap=Math.max(Math.round(s.r*1.5/STEP),Math.ceil(n/110),2);
+  const cnt=Math.max(1,Math.ceil(n/gap)), v=Math.max(1,Math.round(s.score*0.75/cnt));
+  for(let i=0;i<n;i+=gap) addFood(p[i*2]+rnd(-s.r,s.r)*0.6,p[i*2+1]+rnd(-s.r,s.r)*0.6,v,8+s.skinI,false);
+  while(foods.length>1300){ const f=foods.shift(); if(f.nat) natural--; }
+  for(let i=0;i<16;i++){ const a=rnd(0,6.28), sp=rnd(60,220); parts.push({x:s.x,y:s.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,c:s.skin[i%2]}); }
+  if(k&&k!==s&&k.alive) k.kills++;
+  if(state==='play'){
+    if(s.isPlayer) say(k?('你被 '+k.name+' 击败了'):'你撞墙了',false);
+    else if(k&&k.isPlayer){ say('你击败了 '+s.name,true); sfx('kill'); }
+  }
+  if(s.isPlayer) playerDied(); else s.respawn=rnd(1.2,4);
+}
+function say(t,me){ feed.push({t:t,me:me,life:3}); if(feed.length>3) feed.shift(); feedDirty=true; }
+
+function collisions(){
+  const dead=[];
+  for(let si=0;si<snakes.length;si++){
+    const s=snakes[si]; if(!s.alive) continue;
+    const e=s.r*0.5;
+    if(s.x<e||s.y<e||s.x>W-e||s.y>H-e){ dead.push(s,null); continue; }
+    if(s.inv>0||s.fx.shield>0) continue;          // 刚出生或有护盾时,撞到别的蛇不算输
+    const h=probe(s.x,s.y,s.r*0.72,si);
+    if(h>=0){
+      const o=snakes[h];
+      if(o.pts.length-hitJ<=14&&s.score>o.score) continue;      // 头对头:小的那条输
+      dead.push(s,o);
+    }
+  }
+  for(let i=0;i<dead.length;i+=2) kill(dead[i],dead[i+1]);
+}
+function eat(dt){
+  for(let si=0;si<snakes.length;si++){
+    const s=snakes[si]; if(!s.alive) continue;
+    const mag=s.fx.mag>0, R=s.r+10, M=mag?Math.max(160,R*6):R*2.3, pull=mag?10:7, mul=s.fx.dbl>0?2:1;
+    for(let i=foods.length-1;i>=0;i--){
+      const f=foods[i], dx=s.x-f.x, dy=s.y-f.y;
+      if(dx>M||dx<-M||dy>M||dy<-M) continue;
+      const d2=dx*dx+dy*dy;
+      if(d2<R*R){
+        s.score+=f.v*mul; if(f.nat) natural--;
+        foods[i]=foods[foods.length-1]; foods.pop();
+        if(s.isPlayer) sfx(f.v>=8?'big':'eat');
+      } else if(d2<M*M){ const k=Math.min(1,dt*pull); f.x+=dx*k; f.y+=dy*k; }      // 靠近了会被吸过来
+    }
+    for(let i=items.length-1;i>=0;i--){
+      const it=items[i], dx=s.x-it.x, dy=s.y-it.y, rr=s.r+17;
+      if(dx*dx+dy*dy<rr*rr){
+        const d=ITEMS[it.t]; s.fx[d.k]=d.dur; items.splice(i,1);
+        if(s.isPlayer&&state==='play'){ say(d.name+':'+d.tip,true); sfx('item'); }
+      }
+    }
+  }
+}
+
+/* ---------- 对局流程 ---------- */
+function initWorld(){
+  snakes=[]; foods=[]; items=[]; itemT=0; natural=0; parts=[]; player=null; feed=[]; feedDirty=true; camBot=null;
+  buildGrid();                                    // 清空上一局留下的网格
+  for(let i=0;i<BOTS;i++){ const s=makeSnake(pick(NAMES),0,false,0,0); snakes.push(s); resetBot(s); }
+  while(natural<FOOD_N) scatter();
+  for(let i=0;i<5;i++) addItem();
+}
+function startGame(m){
+  mode=m; initWorld();
+  player=makeSnake('你',skinPick,true,0,headPick); player.inv=3; snakes.push(player);
+  input.ta=player.a; input.joy=null; input.bboost=input.mboost=input.kboost=false;
+  timeLeft=TIMED_SEC; deaths=0; bestRank=99; deadT=0; clock=0; boardT=0;
+  cam.x=player.x; cam.y=player.y;
+  state='play';
+  show('menu',false); show('over',false); show('pause',false); show('hud',true);
+  $('timeBox').hidden=mode!=='timed';
+  audio(); sfx('start');
+}
+function playerDied(){
+  if(state!=='play') return;
+  sfx('die');
+  if(mode==='timed'){ deaths++; deadT=2; } else deadT=1.1;
+}
+function rankOf(s){ let r=1; for(let i=0;i<snakes.length;i++){ const o=snakes[i]; if(o!==s&&o.alive&&o.score>s.score) r++; } return r; }
+function finish(){
+  state='over';
+  const len=10+player.score, timed=mode==='timed', rk=timed?rankOf(player):bestRank;
+  $('oTitle').textContent=timed?'时间到':'被击败了';
+  $('oSub').textContent=timed?('三分钟限时模式 · 途中被击败 '+deaths+' 次'):'无尽模式';
+  $('oLen').textContent=len; $('oKill').textContent=player.kills;
+  $('oRankLab').textContent=timed?'最终排名':'最高排名';
+  $('oRank').textContent=rk>90?'-':('第 '+rk);
+  const rec=len>best.len;
+  if(rec){ best={len:len,kills:player.kills}; try{ localStorage.setItem('snake-arena-best',JSON.stringify(best)); }catch(e){} }
+  $('oBest').textContent=rec?'新纪录!':('历史最长 '+best.len);
+  showBest();
+  show('hud',false); show('over',true);
+}
+function toMenu(){ state='menu'; player=null; snakes=snakes.filter(s=>!s.isPlayer); show('hud',false); show('over',false); show('pause',false); show('menu',true); }
+function showBest(){ $('best').textContent=best.len?('历史最长 '+best.len+' · 单局最多击败 '+best.kills):'还没有记录'; }
+function show(id,on){ $(id).hidden=!on; }
+
+function tick(dt){
+  if(state==='paused') return;
+  clock+=dt;
+  if(player&&player.alive&&state==='play'){ player.ta=input.ta; player.boost=input.bboost||input.mboost||input.kboost; }
+  for(let si=0;si<snakes.length;si++){
+    const s=snakes[si];
+    if(!s.alive){ if(!s.isPlayer){ s.respawn-=dt; if(s.respawn<=0) resetBot(s); } continue; }
+    if(!s.isPlayer) think(s,si,dt);
+    stepSnake(s,dt);
+  }
+  buildGrid(); collisions(); eat(dt);
+  while(natural<FOOD_N) scatter();
+  itemT-=dt; if(itemT<=0&&items.length<ITEM_N){ addItem(); itemT=rnd(2.5,6); }
+  for(let i=parts.length-1;i>=0;i--){ const p=parts[i]; p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=0.94; p.vy*=0.94; if(p.t>0.7){ parts[i]=parts[parts.length-1]; parts.pop(); } }
+  if(state==='play'){
+    if(mode==='timed'){ timeLeft-=dt; if(timeLeft<=0){ timeLeft=0; finish(); return; } }
+    if(!player.alive){
+      deadT-=dt;
+      if(deadT<=0){
+        if(mode==='timed'){ player.score=0; player.alive=true; player.inv=3; player.boost=false; place(player); input.ta=player.a; cam.x=player.x; cam.y=player.y; }
+        else { finish(); return; }
+      }
+    }
+  }
+  // 镜头:跟着玩家;主菜单时跟着场上最长的电脑蛇
+  let tgt=player;
+  if(state==='menu'){
+    if(!camBot||!camBot.alive){ camBot=null; for(let i=0;i<snakes.length;i++){ const s=snakes[i]; if(s.alive&&(!camBot||s.score>camBot.score)) camBot=s; } }
+    tgt=camBot;
+  }
+  if(tgt){
+    const k=Math.min(1,dt*8); cam.x+=(tgt.x-cam.x)*k; cam.y+=(tgt.y-cam.y)*k;
+    const ts=viewBase*Math.max(0.62,1-(tgt.r-9)*0.022); cam.s+=(ts-cam.s)*Math.min(1,dt*2);
+  }
+  for(let i=feed.length-1;i>=0;i--){ feed[i].life-=dt; if(feed[i].life<=0){ feed.splice(i,1); feedDirty=true; } }
+  boardT-=dt;
+  if(state==='play'&&boardT<=0){ boardT=0.5; updateHud(); }
+  if(feedDirty) drawFeed();
+}
+
+/* ---------- 信息栏 ---------- */
+const $=id=>document.getElementById(id);
+function esc(t){ return String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function updateHud(){
+  $('sLen').textContent=10+player.score; $('sKill').textContent=player.kills;
+  if(mode==='timed'){ const t=Math.ceil(timeLeft); $('sTime').textContent=(t/60|0)+':'+('0'+t%60).slice(-2); }
+  const list=snakes.filter(s=>s.alive).sort((a,b)=>b.score-a.score);
+  const my=list.indexOf(player);
+  if(my>=0&&my+1<bestRank) bestRank=my+1;
+  let h='';
+  for(let i=0;i<Math.min(5,list.length);i++){ const s=list[i]; h+='<li'+(s===player?' class="me"':'')+'><i>'+(i+1)+'</i><span>'+esc(s.name)+'</span><b>'+(10+s.score)+'</b></li>'; }
+  if(my>=5) h+='<li class="me"><i>'+(my+1)+'</i><span>你</span><b>'+(10+player.score)+'</b></li>';
+  if(h!==boardHtml){ boardHtml=h; $('board').innerHTML=h; }
+}
+let boardHtml='';
+function drawFeed(){ feedDirty=false; $('feed').innerHTML=feed.map(f=>'<div'+(f.me?' class="me"':'')+'>'+esc(f.t)+'</div>').join(''); }
+
+/* ---------- 声音(实时合成) ---------- */
+let ac=null, sndOn=true, eatT=0;
+try{ sndOn=localStorage.getItem('snake-arena-snd')!=='0'; }catch(e){}
+function audio(){
+  if(!sndOn) return null;
+  try{
+    if(!ac){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; ac=new C(); }
+    if(ac.state==='suspended') ac.resume();
+  }catch(e){ return null; }
+  return ac;
+}
+function tone(f0,f1,dur,type,vol,at){
+  const a=audio(); if(!a) return;
+  try{
+    const t=a.currentTime+(at||0), o=a.createOscillator(), g=a.createGain();
+    o.type=type; o.frequency.setValueAtTime(f0,t); if(f1) o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function sfx(n){
+  if(n==='eat'){ if(clock-eatT<0.1) return; eatT=clock; tone(rnd(760,980),0,0.05,'sine',0.05); }
+  else if(n==='big'){ tone(520,1040,0.12,'sine',0.07); }
+  else if(n==='item') [660,990,1320].forEach((f,i)=>tone(f,0,0.09,'sine',0.08,i*0.06));
+  else if(n==='kill') [523,659,784,1047].forEach((f,i)=>tone(f,0,0.1,'triangle',0.09,i*0.07));
+  else if(n==='die'){ tone(420,70,0.5,'sawtooth',0.07); }
+  else if(n==='start') [392,523,659].forEach((f,i)=>tone(f,0,0.1,'triangle',0.08,i*0.08));
+}
+
+/* ---------- 绘制 ---------- */
+const cv=$('cv'), ctx=cv.getContext('2d',{alpha:false})||cv.getContext('2d');
+let sw=0, sh=0, dpr=1, viewBase=1, padL=10, padT=8, quality=1;
+function resize(){
+  sw=window.innerWidth; sh=window.innerHeight;
+  let d=Math.min(2,window.devicePixelRatio||1)*quality;
+  const px=sw*sh*d*d; if(px>2.2e6) d*=Math.sqrt(2.2e6/px);      // 大屏幕(如 iPad)限制总像素数,避免掉帧
+  dpr=Math.max(0.75,d);
+  cv.width=Math.round(sw*dpr); cv.height=Math.round(sh*dpr); cv.style.width=sw+'px'; cv.style.height=sh+'px';
+  viewBase=Math.max(0.8,Math.min(1.5,Math.max(sw,sh)/900));
+  try{ const cs=getComputedStyle($('hud')); padL=parseFloat(cs.paddingLeft)||10; padT=parseFloat(cs.paddingTop)||8; }catch(e){}
+}
+
+// 预先画好的小图:道具、蛇头、名字。这些形状复杂但数量少,先画成小图每帧直接贴;蛇身和彩豆数量多,用一次画一批的办法
+function mk(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h||w; return c; }
+function itemSprite(i){
+  const c=mk(80), g=c.getContext('2d'), col=ITEMS[i].col;
+  g.fillStyle='#fff'; g.beginPath(); g.arc(40,40,35,0,6.2832); g.fill();
+  g.strokeStyle=col; g.lineWidth=6; g.stroke();
+  g.translate(40,40);
+  if(i===0){                                      // 磁铁:U 形
+    g.strokeStyle=col; g.lineWidth=10; g.beginPath(); g.arc(0,3,13,0,Math.PI); g.stroke();
+    g.fillStyle=col; g.fillRect(-18,-11,10,15); g.fillRect(8,-11,10,15);
+    g.fillStyle='#8fa0c2'; g.fillRect(-18,-18,10,7); g.fillRect(8,-18,10,7);
+  } else if(i===1){                               // 护盾
+    g.fillStyle=col; g.beginPath(); g.moveTo(0,-21); g.lineTo(17,-14); g.lineTo(17,2); g.quadraticCurveTo(15,15,0,22); g.quadraticCurveTo(-15,15,-17,2); g.lineTo(-17,-14); g.closePath(); g.fill();
+    g.fillStyle='#d3f0ff'; g.beginPath(); g.moveTo(0,-14); g.lineTo(10,-10); g.lineTo(10,1); g.quadraticCurveTo(9,9,0,14); g.closePath(); g.fill();
+  } else if(i===2){                               // 疾风:闪电
+    g.fillStyle=col; g.beginPath(); g.moveTo(6,-23); g.lineTo(-14,3); g.lineTo(-2,3); g.lineTo(-7,23); g.lineTo(14,-5); g.lineTo(2,-5); g.closePath(); g.fill();
+  } else {                                        // 双倍
+    g.fillStyle=col; g.font='900 30px '+FONT; g.textAlign='center'; g.textBaseline='middle'; g.fillText('×2',0,2);
+  }
+  return c;
+}
+const sprItem=ITEMS.map((_,i)=>itemSprite(i));
+
+// 蛇头:8 种样子,朝右画在 128 像素的小图中央,用的时候再旋转
+const HS=128, HR=30, headCache={};
+function headSprite(type,skinI){ const key=type*32+skinI; return headCache[key]||(headCache[key]=makeHead(type,SKINS[skinI])); }
+function makeHead(type,sk){
+  const c=mk(HS), g=c.getContext('2d'), R=HR, main=sk[0], light=sk[1], dark=sk[2], ink='#1f2a44';
+  g.translate(HS/2,HS/2);
+  const disc=(x,y,r,col)=>{ g.fillStyle=col; g.beginPath(); g.arc(x,y,r,0,6.2832); g.fill(); };
+  const tri=(ax,ay,bx,by,cx,cy,col)=>{ g.fillStyle=col; g.beginPath(); g.moveTo(ax,ay); g.lineTo(bx,by); g.lineTo(cx,cy); g.closePath(); g.fill(); };
+  const oval=(x,y,rx,ry,rot,col)=>{ g.fillStyle=col; g.beginPath(); g.ellipse(x,y,rx,ry,rot,0,6.2832); g.fill(); };
+  // 先画会被头挡住一部分的东西:耳朵、舌头、嘴
+  if(type===0){ g.fillStyle='#e23b4e'; g.fillRect(R*0.8,-2.5,R*0.62,5); tri(R*1.38,-2.5,R*1.72,-8,R*1.5,0,'#e23b4e'); tri(R*1.38,2.5,R*1.72,8,R*1.5,0,'#e23b4e'); }
+  if(type===6){ tri(R*0.72,-R*0.3,R*1.42,0,R*0.72,R*0.3,'#ff9a1f'); disc(-R*1.02,0,R*0.2,dark); disc(-R*0.92,-R*0.3,R*0.17,dark); disc(-R*0.92,R*0.3,R*0.17,dark); }
+  for(let sy=-1;sy<=1;sy+=2){
+    if(type===1){ tri(-R*0.8,sy*R*0.45,-R*0.05,sy*R*0.92,-R*0.62,sy*R*1.6,dark); tri(-R*0.66,sy*R*0.62,-R*0.2,sy*R*0.92,-R*0.58,sy*R*1.34,light); }
+    else if(type===2){ disc(-R*0.45,sy*R*0.92,R*0.46,dark); disc(-R*0.45,sy*R*0.92,R*0.36,main); disc(-R*0.45,sy*R*0.92,R*0.19,light); }
+    else if(type===3){ oval(-R*1.0,sy*R*0.52,R*0.86,R*0.33,sy*0.3,dark); oval(-R*1.0,sy*R*0.52,R*0.78,R*0.25,sy*0.3,main); oval(-R*1.05,sy*R*0.52,R*0.55,R*0.12,sy*0.3,'#ffb3c7'); }
+    else if(type===5){ tri(-R*0.62,sy*R*0.52,R*0.0,sy*R*0.9,-R*0.5,sy*R*1.32,dark); tri(-R*0.5,sy*R*0.66,-R*0.12,sy*R*0.9,-R*0.46,sy*R*1.14,main); }
+    else if(type===7){ tri(-R*0.86,sy*R*0.4,R*0.02,sy*R*0.9,-R*0.5,sy*R*1.72,dark); tri(-R*0.7,sy*R*0.58,-R*0.14,sy*R*0.92,-R*0.5,sy*R*1.3,main); }
+  }
+  disc(0,0,R+2.4,dark); disc(0,0,R,main);
+  // 脸上的东西
+  if(type===2){ disc(R*0.52,0,R*0.44,light); disc(R*0.8,0,R*0.15,ink); }
+  else if(type===5){ oval(R*0.72,0,R*0.3,R*0.44,0,dark); oval(R*0.72,0,R*0.24,R*0.38,0,light); disc(R*0.76,-R*0.16,R*0.07,dark); disc(R*0.76,R*0.16,R*0.07,dark); }
+  else if(type===7){ tri(R*0.1,-R*0.62,R*1.0,0,R*0.1,R*0.62,light); disc(R*0.9,0,R*0.14,ink); }
+  else if(type===1){ tri(R*0.78,-R*0.1,R*0.96,0,R*0.78,R*0.1,'#ff8fb0');
+    g.strokeStyle=dark; g.lineWidth=1.6; g.beginPath();
+    for(let sy=-1;sy<=1;sy+=2){ g.moveTo(R*0.66,sy*R*0.22); g.lineTo(R*1.12,sy*R*0.46); g.moveTo(R*0.6,sy*R*0.32); g.lineTo(R*0.98,sy*R*0.74); }
+    g.stroke(); }
+  else if(type===3){ disc(R*0.86,0,R*0.11,'#ff8fb0'); }
+  else if(type===4){ disc(R*0.82,-R*0.14,R*0.05,dark); disc(R*0.82,R*0.14,R*0.05,dark); }
+  // 眼睛(青蛙的眼睛鼓在头两侧,特别大)
+  for(let sy=-1;sy<=1;sy+=2){
+    if(type===4){ disc(R*0.22,sy*R*0.78,R*0.5,dark); disc(R*0.22,sy*R*0.78,R*0.43,main); disc(R*0.26,sy*R*0.78,R*0.32,'#fff'); disc(R*0.36,sy*R*0.78,R*0.17,ink); disc(R*0.42,sy*R*0.78-R*0.07,R*0.06,'#fff'); }
+    else { const ex=type===7||type===2?R*0.22:R*0.36, ey=sy*R*0.5;
+      disc(ex,ey,R*0.34,'#fff'); disc(ex+R*0.1,ey,R*0.19,ink); disc(ex+R*0.17,ey-R*0.07,R*0.06,'#fff'); }
+  }
+  return c;
+}
+
+function drawSnake(s,vx0,vy0,vx1,vy1){
+  const p=s.pts, n=p.length, r=s.r, mg=r+10;
+  const x0=vx0-mg, x1=vx1+mg, y0=vy0-mg, y1=vy1+mg;
+  const st=(r<13?2:(r<18?3:4))*2;                  // 蛇越粗,折线的点可以取得越稀
+  const glow=s.boosting||s.fx.speed>0;
+  ctx.beginPath();
+  let pen=false, any=false;
+  if(s.x>x0&&s.x<x1&&s.y>y0&&s.y<y1){ ctx.moveTo(s.x,s.y); pen=true; any=true; }
+  for(let i=n-2;i>=0;i-=st){                        // 从头画到尾,只画屏幕附近的部分
+    const x=p[i], y=p[i+1];
+    if(x>x0&&x<x1&&y>y0&&y<y1){ if(pen) ctx.lineTo(x,y); else { ctx.moveTo(x,y); pen=true; } any=true; }
+    else if(pen){ ctx.lineTo(x,y); pen=false; }
+  }
+  if(s.inv>0) ctx.globalAlpha=0.5+0.2*Math.sin(clock*14);
+  if(any){
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    if(quality>0.8||glow||s===player){ ctx.lineWidth=r*2+4; ctx.strokeStyle=glow?'#fff':s.skin[2]; ctx.stroke(); }   // 描边(加速时发白光);画质降低后只给玩家描边
+    ctx.lineWidth=r*2; ctx.strokeStyle=s.skin[0]; ctx.stroke();                          // 主色
+    const per=Math.max(2,Math.round(r*3.2/STEP))*2, w=Math.max(1,Math.round(r*0.55/STEP))*2;
+    let sany=false;
+    ctx.beginPath();                                                                     // 条纹:一小段一小段,合成一次画完
+    for(let c=n-2-Math.round(r*2.4/STEP)*2;c-w>=0;c-=per){
+      const x=p[c], y=p[c+1]; if(x<x0||x>x1||y<y0||y>y1) continue;
+      ctx.moveTo(p[c+w],p[c+w+1]); ctx.lineTo(x,y); ctx.lineTo(p[c-w],p[c-w+1]); sany=true;
+    }
+    if(sany){ ctx.lineCap='butt'; ctx.strokeStyle=s.skin[1]; ctx.stroke(); }
+  }
+  const hm=r*2.2;
+  if(s.x>vx0-hm&&s.x<vx1+hm&&s.y>vy0-hm&&s.y<vy1+hm){
+    const sz=HS*(r*1.14/HR);
+    ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(s.a);
+    ctx.drawImage(headSprite(s.head,s.skinI),-sz/2,-sz/2,sz,sz);
+    ctx.restore();
+    if(s.fx.shield>0){ ctx.strokeStyle='rgba(43,183,255,.85)'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(s.x,s.y,r*2,0,6.2832); ctx.stroke(); }
+    if(s.fx.mag>0){ ctx.strokeStyle='rgba(255,90,122,.4)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(s.x,s.y,r*2.7+4*Math.sin(clock*6),0,6.2832); ctx.stroke(); }
+  }
+  ctx.globalAlpha=1;
+}
+const foodVis=PAL.map(()=>[]);                     // 每种颜色一组,同色的彩豆一次画完
+function render(){
+  const sc=cam.s, ox=sw/2-cam.x*sc, oy=sh/2-cam.y*sc;
+  const vx0=cam.x-sw/2/sc, vy0=cam.y-sh/2/sc, vx1=cam.x+sw/2/sc, vy1=cam.y+sh/2/sc;
+  const wx0=Math.max(0,vx0), wy0=Math.max(0,vy0), wx1=Math.min(W,vx1), wy1=Math.min(H,vy1);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(vx0<0||vy0<0||vx1>W||vy1>H){ ctx.fillStyle='#cdd8e6'; ctx.fillRect(0,0,sw,sh); }  // 只有看得到围墙外面时才铺这层底色
+  ctx.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);
+  if(wx1>wx0&&wy1>wy0){
+    ctx.fillStyle='#eef3f9'; ctx.fillRect(wx0,wy0,wx1-wx0,wy1-wy0);
+    ctx.strokeStyle='#dde6f1'; ctx.lineWidth=2; ctx.beginPath();                       // 淡淡的格子
+    for(let x=Math.ceil(wx0/60)*60;x<=wx1;x+=60){ ctx.moveTo(x,wy0); ctx.lineTo(x,wy1); }
+    for(let y=Math.ceil(wy0/60)*60;y<=wy1;y+=60){ ctx.moveTo(wx0,y); ctx.lineTo(wx1,y); }
+    ctx.stroke();
+  }
+  ctx.strokeStyle='#ff5a7a'; ctx.lineWidth=8; ctx.strokeRect(-4,-4,W+8,H+8);           // 围墙
+  for(let c=0;c<foodVis.length;c++) foodVis[c].length=0;
+  for(let i=0;i<foods.length;i++){
+    const f=foods[i]; if(f.x<vx0-14||f.x>vx1+14||f.y<vy0-14||f.y>vy1+14) continue;
+    foodVis[f.ci].push(f);
+  }
+  for(let c=0;c<foodVis.length;c++){
+    const L=foodVis[c]; if(!L.length) continue;
+    ctx.fillStyle=PAL[c]; ctx.beginPath();
+    for(let i=0;i<L.length;i++){ const f=L[i], rr=f.v>=8?f.r*(1+0.1*Math.sin(clock*5+f.x)):f.r; ctx.moveTo(f.x+rr,f.y); ctx.arc(f.x,f.y,rr,0,6.2832); }   // 大豆会一胀一缩
+    ctx.fill();
+  }
+  ctx.fillStyle='rgba(255,255,255,.6)'; ctx.beginPath();                               // 所有彩豆的高光点一次画完
+  for(let c=0;c<foodVis.length;c++){ const L=foodVis[c]; for(let i=0;i<L.length;i++){ const f=L[i], q=f.r*0.35, hx=f.x-f.r*0.3, hy=f.y-f.r*0.3; ctx.moveTo(hx+q,hy); ctx.arc(hx,hy,q,0,6.2832); } }
+  ctx.fill();
+  for(let i=0;i<items.length;i++){
+    const it=items[i]; if(it.x<vx0-30||it.x>vx1+30||it.y<vy0-30||it.y>vy1+30) continue;
+    const d=34*(1+0.08*Math.sin(clock*4+it.ph));
+    ctx.drawImage(sprItem[it.t],it.x-d/2,it.y-d/2,d,d);
+  }
+  for(let i=0;i<snakes.length;i++){ const s=snakes[i]; if(s.alive&&s!==player) drawSnake(s,vx0,vy0,vx1,vy1); }
+  if(player&&player.alive) drawSnake(player,vx0,vy0,vx1,vy1);
+  for(let i=0;i<parts.length;i++){ const p=parts[i]; ctx.globalAlpha=1-p.t/0.7; ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,5,0,6.2832); ctx.fill(); }
+  ctx.globalAlpha=1;
+  for(let i=0;i<snakes.length;i++){
+    const s=snakes[i]; if(!s.alive||!s.label||s.x<vx0||s.x>vx1||s.y<vy0||s.y>vy1) continue;
+    const w=s.label.width/2/sc, hh=16/sc;
+    ctx.drawImage(s.label,s.x-w/2,s.y-s.r*1.9-hh,w,hh);
+  }
+  // 屏幕坐标:小地图、生效中的道具、摇杆
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(state==='play'||state==='paused'){
+    const ms=84, mx=padL, my=padT+54;
+    ctx.fillStyle='rgba(255,255,255,.86)'; ctx.fillRect(mx,my,ms,ms);
+    ctx.strokeStyle='rgba(31,42,68,.35)'; ctx.lineWidth=1.5; ctx.strokeRect(mx,my,ms,ms);
+    for(let i=0;i<snakes.length;i++){
+      const s=snakes[i]; if(!s.alive||s===player) continue;
+      ctx.fillStyle=s.skin[0]; ctx.beginPath(); ctx.arc(mx+s.x/W*ms,my+s.y/H*ms,1.6+Math.min(2.2,s.r/12),0,6.2832); ctx.fill();
+    }
+    if(player&&player.alive){
+      ctx.fillStyle='#1f2a44'; ctx.beginPath(); ctx.arc(mx+player.x/W*ms,my+player.y/H*ms,4.2,0,6.2832); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(mx+player.x/W*ms,my+player.y/H*ms,2.2,0,6.2832); ctx.fill();
+      let ex=mx+2, ey=my+ms+12;                                                        // 道具图标 + 倒计时圈
+      for(let i=0;i<ITEMS.length;i++){
+        const t=player.fx[ITEMS[i].k]; if(t<=0) continue;
+        ctx.drawImage(sprItem[i],ex,ey,30,30);
+        ctx.strokeStyle=ITEMS[i].col; ctx.lineWidth=3.5; ctx.beginPath(); ctx.arc(ex+15,ey+15,18,-1.5708,-1.5708+6.2832*t/ITEMS[i].dur); ctx.stroke();
+        ex+=44;
+      }
+    }
+    const j=input.joy;
+    if(j&&state==='play'){
+      let dx=j.x-j.ox, dy=j.y-j.oy; const d=Math.hypot(dx,dy), mxr=44; if(d>mxr){ dx*=mxr/d; dy*=mxr/d; }
+      ctx.fillStyle='rgba(31,42,68,.12)'; ctx.beginPath(); ctx.arc(j.ox,j.oy,54,0,6.2832); ctx.fill();
+      ctx.strokeStyle='rgba(31,42,68,.3)'; ctx.lineWidth=2; ctx.stroke();
+      ctx.fillStyle='rgba(31,42,68,.55)'; ctx.beginPath(); ctx.arc(j.ox+dx,j.oy+dy,22,0,6.2832); ctx.fill();
+    }
+    if(player&&!player.alive&&mode==='timed'){
+      ctx.fillStyle='rgba(31,42,68,.78)'; ctx.font='800 20px '+FONT; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('马上复活 '+Math.max(1,Math.ceil(deadT)),sw/2,sh/2);
+    }
+  }
+}
+
+/* ---------- 操作 ---------- */
+cv.addEventListener('pointerdown',e=>{
+  if(state!=='play') return;
+  e.preventDefault();
+  if(e.pointerType==='mouse'){ input.mboost=true; return; }
+  if(!input.joy){ input.joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY}; try{ cv.setPointerCapture(e.pointerId); }catch(_){} }
+});
+cv.addEventListener('pointermove',e=>{
+  if(state!=='play') return;
+  if(e.pointerType==='mouse'){
+    if(player&&player.alive){ const px=(player.x-cam.x)*cam.s+sw/2, py=(player.y-cam.y)*cam.s+sh/2; if(Math.hypot(e.clientX-px,e.clientY-py)>12) input.ta=Math.atan2(e.clientY-py,e.clientX-px); }
+    return;
+  }
+  const j=input.joy;
+  if(j&&j.id===e.pointerId){ j.x=e.clientX; j.y=e.clientY; const dx=j.x-j.ox, dy=j.y-j.oy; if(dx*dx+dy*dy>64) input.ta=Math.atan2(dy,dx); }
+});
+function ptrEnd(e){
+  if(e.pointerType==='mouse'){ input.mboost=false; return; }
+  if(input.joy&&input.joy.id===e.pointerId) input.joy=null;
+}
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>cv.addEventListener(n,ptrEnd));
+const boostEl=$('boost');
+boostEl.addEventListener('pointerdown',e=>{ e.preventDefault(); try{ boostEl.setPointerCapture(e.pointerId); }catch(_){} input.bboost=true; boostEl.classList.add('on'); });
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>boostEl.addEventListener(n,()=>{ input.bboost=false; boostEl.classList.remove('on'); }));
+
+const KDIR={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
+function keyDir(){ let x=0,y=0; for(const c in input.keys){ const d=KDIR[c]; if(d){ x+=d[0]; y+=d[1]; } } if(x||y) input.ta=Math.atan2(y,x); }
+window.addEventListener('keydown',e=>{
+  if(e.code in KDIR){ if(state==='play') e.preventDefault(); input.keys[e.code]=1; keyDir(); }
+  else if(e.code==='Space'){ if(state==='play'){ e.preventDefault(); input.kboost=true; } }
+  else if(e.code==='KeyP'||e.code==='Escape'){ if(state==='play') pause(true); else if(state==='paused') pause(false); }
+});
+window.addEventListener('keyup',e=>{ delete input.keys[e.code]; if(e.code==='Space') input.kboost=false; keyDir(); });
+window.addEventListener('blur',()=>{ input.keys={}; input.kboost=input.mboost=input.bboost=false; input.joy=null; boostEl.classList.remove('on'); });
+
+function pause(on){ if(on&&state==='play'){ state='paused'; show('pause',true); } else if(!on&&state==='paused'){ state='play'; show('pause',false); } }
+$('bPause').addEventListener('click',()=>pause(true));
+$('bResume').addEventListener('click',()=>pause(false));
+$('bQuit').addEventListener('click',toMenu);
+$('bHome').addEventListener('click',toMenu);
+$('bAgain').addEventListener('click',()=>startGame(mode));
+$('bEndless').addEventListener('click',()=>startGame('endless'));
+$('bTimed').addEventListener('click',()=>startGame('timed'));
+function sndBtn(){ $('bSnd').classList.toggle('off',!sndOn); }
+$('bSnd').addEventListener('click',()=>{ sndOn=!sndOn; try{ localStorage.setItem('snake-arena-snd',sndOn?'1':'0'); }catch(e){} sndBtn(); if(sndOn){ audio(); tone(880,0,0.06,'sine',0.05); } });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(true); });
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+['contextmenu','gesturestart','dblclick','selectstart'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
+window.addEventListener('resize',resize);
+window.addEventListener('orientationchange',()=>setTimeout(resize,150));
+
+// 选蛇的配色和头
+const skinBox=$('skins'), headBox=$('heads');
+function headBtns(){ Array.prototype.forEach.call(headBox.children,(b,i)=>{ b.classList.toggle('on',i===headPick); try{ b.style.backgroundImage='url('+headSprite(i,skinPick).toDataURL()+')'; }catch(e){} }); }
+SKINS.forEach((c,i)=>{
+  const b=document.createElement('button');
+  b.className='sk'+(i===0?' on':''); b.setAttribute('aria-label','配色 '+(i+1));
+  b.style.background='repeating-linear-gradient(45deg,'+c[0]+' 0 8px,'+c[1]+' 8px 12px)';
+  b.addEventListener('click',()=>{ skinPick=i; try{ localStorage.setItem('snake-arena-skin',String(i)); }catch(e){} Array.prototype.forEach.call(skinBox.children,(x,k)=>x.classList.toggle('on',k===i)); headBtns(); });
+  skinBox.appendChild(b);
+});
+HEAD_NAMES.forEach((nm,i)=>{
+  const b=document.createElement('button');
+  b.className='hd'; b.setAttribute('aria-label','头:'+nm);
+  b.addEventListener('click',()=>{ headPick=i; try{ localStorage.setItem('snake-arena-head',String(i)); }catch(e){} headBtns(); });
+  headBox.appendChild(b);
+});
+try{ const k=parseInt(localStorage.getItem('snake-arena-head'),10); if(k>=0&&k<HEAD_NAMES.length) headPick=k; }catch(e){}
+try{ const k=parseInt(localStorage.getItem('snake-arena-skin'),10); if(k>=0&&k<SKINS.length){ skinPick=k; Array.prototype.forEach.call(skinBox.children,(x,i)=>x.classList.toggle('on',i===k)); } }catch(e){}
+
+/* ---------- 主循环 ---------- */
+let last=0, workEma=4, gapEma=16, slowT=0, fastT=0, raises=0;
+function frame(t){
+  requestAnimationFrame(frame);
+  if(!last){ last=t; return; }
+  const gap=t-last;
+  if(gap<12) return;                               // 高刷新率屏幕(120Hz)上也只按约 60 帧跑,省一半的活
+  let dt=gap/1000; last=t;
+  if(dt>0.05) dt=0.05;
+  const t0=performance.now();
+  tick(dt);
+  render();
+  // 自动调画质:连续一段时间画不过来就降低画布分辨率换流畅;长时间很轻松再升回去(最多升两次,避免来回跳)
+  workEma+=(performance.now()-t0-workEma)*0.06; gapEma+=(Math.min(gap,100)-gapEma)*0.06;
+  if(workEma>10||(gapEma>21&&workEma>5.5)){
+    slowT+=dt; fastT=0;
+    if(slowT>1.2&&quality>0.55){ quality=Math.max(0.55,quality-0.15); slowT=0; workEma=4; gapEma=16; resize(); }
+  } else {
+    slowT=0;
+    if(workEma<3.5&&quality<1&&raises<2){ fastT+=dt; if(fastT>12){ quality=Math.min(1,quality+0.15); raises++; fastT=0; resize(); } } else fastT=0;
+  }
+}
+resize(); initWorld(); showBest(); sndBtn(); headBtns();
+setTimeout(resize,60);
+requestAnimationFrame(frame);
+
+// 放在 GitHub 上时,借用合集里的离线缓存,添加到主屏幕后断网也能玩(单独打开这个文件时不受影响)
+try{
+  if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)&&window.top===window.self){
+    window.addEventListener('load',()=>{ navigator.serviceWorker.register('../sw.js').catch(()=>{}); });
+  }
+}catch(e){}
+
+// 调试入口:自动化测试用
+window.__snake={headSprite:headSprite,sprItem:sprItem,tick:tick,render:render,start:startGame,resize:resize,input:input,
+  peek:()=>({dbg:dbg,items:items,quality:quality,state:state,mode:mode,timeLeft:timeLeft,snakes:snakes,foods:foods,player:player,natural:natural,deaths:deaths,cam:cam})};
+})();
+</script>
+</body>
+</html>

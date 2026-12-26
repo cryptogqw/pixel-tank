@@ -1,3 +1,18 @@
+# 小游戏合集
+
+这个仓库放了几个单文件的网页小游戏,手机、平板、电脑都能直接打开玩。
+
+## 游戏合集
+
+| 游戏 | 在线地址 | 文件 |
+|---|---|---|
+| 像素坦克 | https://cryptogqw.github.io/pixel-tank/ | `index.html` |
+| 彩蛇竞技场(多蛇乱斗的贪吃蛇) | https://cryptogqw.github.io/pixel-tank/snake/ | `snake/index.html` |
+
+以后新增的游戏各占一个子目录。
+
+---
+
 # 像素坦克 Pixel Tank
 
 复古像素风的坦克闯关网页游戏，单个 HTML 文件，无任何依赖，手机和电脑都能玩。
