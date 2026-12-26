@@ -107,7 +107,7 @@ button{font-family:inherit;touch-action:manipulation}
   <div class="card">
     <p class="sub">制作者:暴走恭亲王</p>
     <h1>彩蛇<em>竞技场</em></h1>
-    <p class="hint">拖动屏幕控制方向,吃彩豆变长。让别的蛇的头撞上你的身体就能击败它,它会变成一路彩豆。自己的头别撞到别人和围墙。按住"加速"冲刺,但会消耗长度。大彩豆分数更高,地上还有磁铁、护盾、疾风、双倍四种道具。</p>
+    <p class="hint">拖动屏幕控制方向,吃彩豆变长。让别的蛇的头撞上你的身体就能击败它,它会变成一路彩豆。自己的头别撞到别人和围墙。你的蛇有一圈白边,电脑蛇不会用和你相近的颜色。按住"加速"冲刺,但会消耗长度。大彩豆分数更高,地上还有磁铁、护盾、疾风、双倍四种道具。</p>
     <div class="lab">选一条蛇</div>
     <div class="skins" id="skins"></div>
     <div class="lab">选一个头</div>
@@ -152,7 +152,12 @@ const CELL=64, GC=Math.ceil(W/CELL), GR=Math.ceil(H/CELL);   // 碰撞用的空�
 const BOTS=17, FOOD_N=420, BASE=150, BOOST_MUL=1.85, TIMED_SEC=180;
 // 每条蛇的配色:[主色, 条纹色, 描边色]
 const SKINS=[['#ff5a7a','#ffd1da','#a02846'],['#2bb7ff','#d3f0ff','#1672a8'],['#31c48d','#d0f5e6','#1b7d58'],['#ffb400','#fff0c2','#a87400'],
-  ['#9b6bff','#e6dbff','#5b36b3'],['#ff8a3d','#ffe1cc','#b0531a'],['#3d4f7a','#b9c6e6','#1f2a44'],['#ff4fc3','#ffd3f1','#a82a7c']];
+  ['#9b6bff','#e6dbff','#5b36b3'],['#ff8a3d','#ffe1cc','#b0531a'],['#3d4f7a','#b9c6e6','#1f2a44'],['#ff4fc3','#ffd3f1','#a82a7c'],
+  ['#19c2c2','#cdf3f3','#0d7f7f'],['#9bd61f','#e9f8c4','#5f8a0c'],['#a0673a','#ecd5c0','#6b3f1d'],['#8a94a8','#e3e7ef','#555f73']];
+const PLAYER_SKINS=8;                              // 前 8 种玩家可选;后 4 种(青、黄绿、棕、灰)只给电脑蛇用
+// 和每种颜色"看起来接近"的颜色:玩家选了某种颜色后,电脑蛇既不用这种,也不用和它接近的
+const NEAR=[[7,5],[8,6],[9,8],[5,9],[7,1],[3,0,10],[1,11],[0,4],[1,2],[2,3],[5],[6]];
+const PATS=6;                                      // 身体花纹:0 浅色横纹 1 纯色 2 圆点 3 中间一条线 4 深色宽纹 5 一节一节的珠子
 const FCOL=['#ff5a7a','#2bb7ff','#31c48d','#ffb400','#9b6bff','#ff8a3d','#ff4fc3','#19c2c2'];
 const PAL=FCOL.concat(SKINS.map(k=>k[0]));        // 彩豆用的颜色表:8 种普通色 + 8 种蛇身主色
 const HEAD_NAMES=['小蛇','猫咪','小熊','兔子','青蛙','小猪','小鸡','狐狸'];
@@ -170,6 +175,7 @@ const NAMES=['蛇皮走位','小青龙','面条君','麻花辫','长长久久','
 /* ---------- 状态 ---------- */
 let state='menu', mode='endless', timeLeft=0, clock=0;
 let snakes=[], foods=[], items=[], itemT=0, natural=0, parts=[], player=null, skinPick=0, headPick=0;
+let avoidSkin=-1;                                 // 本局玩家用的颜色(主菜单演示时为 -1)
 let deadT=0, deaths=0, bestRank=99, boardT=0, feed=[], feedDirty=false, camBot=null;
 const dbg={wall:0,body:0,head:0};
 const cam={x:W/2,y:H/2,s:1};
@@ -195,7 +201,7 @@ function addItem(){ items.push({x:rnd(150,W-150),y:rnd(150,H-150),t:Math.random(
 /* ---------- 蛇 ---------- */
 function sizeOf(s){ s.len=110+s.score*4; s.r=9+Math.min(15,Math.sqrt(s.score)*0.45); }
 function makeSnake(name,skinI,isPlayer,score,head){
-  const s={name:name,skinI:skinI,skin:SKINS[skinI],head:head,fx:{mag:0,shield:0,speed:0,dbl:0},label:null,isPlayer:isPlayer,score:score,x:0,y:0,a:0,ta:0,pts:[],acc:0,alive:true,inv:2.5,
+  const s={name:name,skinI:skinI,skin:SKINS[skinI],pat:0,head:head,fx:{mag:0,shield:0,speed:0,dbl:0},label:null,isPlayer:isPlayer,score:score,x:0,y:0,a:0,ta:0,pts:[],acc:0,alive:true,inv:2.5,
     boost:false,boosting:false,drain:0,kills:0,r:9,len:110,
     thinkT:Math.random()*0.2,wander:Math.random()*6.28,aggr:Math.random(),boostT:0,turnPref:0,atkT:0,atkCd:rnd(1,5),respawn:0};
   place(s); makeLabel(s); return s;
@@ -227,7 +233,16 @@ function place(s){
 }
 function resetBot(s){
   for(let t=0;t<12;t++){ s.name=pick(NAMES); if(!snakes.some(o=>o!==s&&o.name===s.name)) break; }      // 尽量不重名
-  s.skinI=Math.random()*SKINS.length|0; s.skin=SKINS[s.skinI]; s.head=Math.random()*HEAD_NAMES.length|0;
+  for(let t=0;t<40;t++){                           // 配色 + 花纹:避开玩家的颜色和相近色,并且尽量和场上别的蛇都不一样
+    s.skinI=Math.random()*SKINS.length|0; s.pat=Math.random()*PATS|0;
+    if(avoidSkin>=0&&(s.skinI===avoidSkin||NEAR[avoidSkin].indexOf(s.skinI)>=0)) continue;
+    if(t<30&&snakes.some(o=>o!==s&&o.alive&&o.skinI===s.skinI&&(t<15||o.pat===s.pat))) continue;
+    break;
+  }
+  if(avoidSkin>=0&&(s.skinI===avoidSkin||NEAR[avoidSkin].indexOf(s.skinI)>=0)){      // 万一 40 次都没抽到,直接取第一种安全的颜色
+    for(let k=0;k<SKINS.length;k++) if(k!==avoidSkin&&NEAR[avoidSkin].indexOf(k)<0){ s.skinI=k; break; }
+  }
+  s.skin=SKINS[s.skinI]; s.head=Math.random()*HEAD_NAMES.length|0;
   s.score=Math.random()<0.22?Math.round(rnd(120,380)):Math.round(rnd(0,60));
   s.alive=true; s.inv=2.5; s.kills=0; s.boost=false; s.boostT=0; s.drain=0; s.aggr=Math.random(); s.atkT=0; s.atkCd=rnd(1,5);
   place(s); makeLabel(s);
@@ -422,7 +437,7 @@ function initWorld(){
   for(let i=0;i<5;i++) addItem();
 }
 function startGame(m){
-  mode=m; initWorld();
+  mode=m; avoidSkin=skinPick; initWorld();
   player=makeSnake('你',skinPick,true,0,headPick); player.inv=3; snakes.push(player);
   input.ta=player.a; input.joy=null; input.bboost=input.mboost=input.kboost=false;
   timeLeft=TIMED_SEC; deaths=0; bestRank=99; deadT=0; clock=0; boardT=0;
@@ -452,7 +467,7 @@ function finish(){
   showBest();
   show('hud',false); show('over',true);
 }
-function toMenu(){ state='menu'; player=null; snakes=snakes.filter(s=>!s.isPlayer); show('hud',false); show('over',false); show('pause',false); show('menu',true); }
+function toMenu(){ state='menu'; avoidSkin=-1; player=null; snakes=snakes.filter(s=>!s.isPlayer); show('hud',false); show('over',false); show('pause',false); show('menu',true); }
 function showBest(){ $('best').textContent=best.len?('历史最长 '+best.len+' · 单局最多击败 '+best.kills):'还没有记录'; }
 function show(id,on){ $(id).hidden=!on; }
 
@@ -618,10 +633,11 @@ function makeHead(type,sk){
 }
 
 function drawSnake(s,vx0,vy0,vx1,vy1){
-  const p=s.pts, n=p.length, r=s.r, mg=r+10;
+  const p=s.pts, n=p.length, r=s.r, mg=r+12;
   const x0=vx0-mg, x1=vx1+mg, y0=vy0-mg, y1=vy1+mg;
   const st=(r<13?2:(r<18?3:4))*2;                  // 蛇越粗,折线的点可以取得越稀
-  const glow=s.boosting||s.fx.speed>0;
+  const glow=s.boosting||s.fx.speed>0, me=s===player, pat=s.pat, beads=pat===5;
+  const bw=beads?r*1.25:r*2;                       // 珠子花纹的蛇,中间的"绳子"细一些
   ctx.beginPath();
   let pen=false, any=false;
   if(s.x>x0&&s.x<x1&&s.y>y0&&s.y<y1){ ctx.moveTo(s.x,s.y); pen=true; any=true; }
@@ -633,25 +649,54 @@ function drawSnake(s,vx0,vy0,vx1,vy1){
   if(s.inv>0) ctx.globalAlpha=0.5+0.2*Math.sin(clock*14);
   if(any){
     ctx.lineCap='round'; ctx.lineJoin='round';
-    if(quality>0.8||glow||s===player){ ctx.lineWidth=r*2+4; ctx.strokeStyle=glow?'#fff':s.skin[2]; ctx.stroke(); }   // 描边(加速时发白光);画质降低后只给玩家描边
-    ctx.lineWidth=r*2; ctx.strokeStyle=s.skin[0]; ctx.stroke();                          // 主色
-    const per=Math.max(2,Math.round(r*3.2/STEP))*2, w=Math.max(1,Math.round(r*0.55/STEP))*2;
-    let sany=false;
-    ctx.beginPath();                                                                     // 条纹:一小段一小段,合成一次画完
-    for(let c=n-2-Math.round(r*2.4/STEP)*2;c-w>=0;c-=per){
-      const x=p[c], y=p[c+1]; if(x<x0||x>x1||y<y0||y>y1) continue;
-      ctx.moveTo(p[c+w],p[c+w+1]); ctx.lineTo(x,y); ctx.lineTo(p[c-w],p[c-w+1]); sany=true;
+    if(me){                                         // 玩家专属:深色 + 白色双层描边,一眼能认出自己(加速时白边变金色)
+      ctx.lineWidth=bw+11; ctx.strokeStyle='#1f2a44'; ctx.stroke();
+      ctx.lineWidth=bw+7; ctx.strokeStyle=glow?'#ffd400':'#fff'; ctx.stroke();
+    } else if(quality>0.8||glow){ ctx.lineWidth=bw+4; ctx.strokeStyle=glow?'#fff':s.skin[2]; ctx.stroke(); }   // 电脑蛇:同色系的深色描边
+    ctx.lineWidth=bw; ctx.strokeStyle=s.skin[0]; ctx.stroke();                           // 主色
+    if(pat===3){ ctx.lineWidth=r*0.62; ctx.strokeStyle=s.skin[1]; ctx.stroke(); }        // 花纹 3:中间一条浅色线
+    else if(pat===0||pat===4){                                                           // 花纹 0 / 4:横纹,一小段一小段合成一次画完
+      const wide=pat===4, per=Math.max(2,Math.round(r*(wide?4.6:3.2)/STEP))*2, w=Math.max(1,Math.round(r*(wide?1.05:0.55)/STEP))*2;
+      let sany=false;
+      ctx.beginPath();
+      for(let c=n-2-Math.round(r*2.6/STEP)*2;c-w>=0;c-=per){
+        const x=p[c], y=p[c+1]; if(x<x0||x>x1||y<y0||y>y1) continue;
+        ctx.moveTo(p[c+w],p[c+w+1]); ctx.lineTo(x,y); ctx.lineTo(p[c-w],p[c-w+1]); sany=true;
+      }
+      if(sany){ ctx.lineCap='butt'; ctx.lineWidth=r*2; ctx.strokeStyle=wide?s.skin[2]:s.skin[1]; ctx.stroke(); }
+    } else if(pat===2){                                                                  // 花纹 2:一排圆点
+      const per=Math.max(2,Math.round(r*2.5/STEP))*2, q=r*0.42;
+      ctx.fillStyle=s.skin[1]; ctx.beginPath();
+      for(let c=n-2-Math.round(r*2.2/STEP)*2;c>=0;c-=per){
+        const x=p[c], y=p[c+1]; if(x<x0||x>x1||y<y0||y>y1) continue;
+        ctx.moveTo(x+q,y); ctx.arc(x,y,q,0,6.2832);
+      }
+      ctx.fill();
+    } else if(beads){                                                                    // 花纹 5:一节一节的圆珠,外形和别的蛇不一样
+      const per=Math.max(2,Math.round(r*1.75/STEP))*2, c0=n-2-Math.round(r*1.6/STEP)*2;
+      if(me||quality>0.8){
+        const ro=r+(me?3.5:2);
+        ctx.fillStyle=me?'#fff':s.skin[2]; ctx.beginPath();
+        for(let c=c0;c>=0;c-=per){ const x=p[c], y=p[c+1]; if(x<x0||x>x1||y<y0||y>y1) continue; ctx.moveTo(x+ro,y); ctx.arc(x,y,ro,0,6.2832); }
+        ctx.fill();
+      }
+      ctx.fillStyle=s.skin[0]; ctx.beginPath();
+      for(let c=c0;c>=0;c-=per){ const x=p[c], y=p[c+1]; if(x<x0||x>x1||y<y0||y>y1) continue; ctx.moveTo(x+r,y); ctx.arc(x,y,r,0,6.2832); }
+      ctx.fill();
+      const q=r*0.34; ctx.fillStyle=s.skin[1]; ctx.beginPath();
+      for(let c=c0;c>=0;c-=per){ const x=p[c], y=p[c+1]; if(x<x0||x>x1||y<y0||y>y1) continue; ctx.moveTo(x+q,y); ctx.arc(x,y,q,0,6.2832); }
+      ctx.fill();
     }
-    if(sany){ ctx.lineCap='butt'; ctx.strokeStyle=s.skin[1]; ctx.stroke(); }
   }
   const hm=r*2.2;
   if(s.x>vx0-hm&&s.x<vx1+hm&&s.y>vy0-hm&&s.y<vy1+hm){
     const sz=HS*(r*1.14/HR);
+    if(me){ ctx.fillStyle='#1f2a44'; ctx.beginPath(); ctx.arc(s.x,s.y,r*1.14+7,0,6.2832); ctx.fill(); ctx.fillStyle=glow?'#ffd400':'#fff'; ctx.beginPath(); ctx.arc(s.x,s.y,r*1.14+5,0,6.2832); ctx.fill(); }
     ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(s.a);
     ctx.drawImage(headSprite(s.head,s.skinI),-sz/2,-sz/2,sz,sz);
     ctx.restore();
-    if(s.fx.shield>0){ ctx.strokeStyle='rgba(43,183,255,.85)'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(s.x,s.y,r*2,0,6.2832); ctx.stroke(); }
-    if(s.fx.mag>0){ ctx.strokeStyle='rgba(255,90,122,.4)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(s.x,s.y,r*2.7+4*Math.sin(clock*6),0,6.2832); ctx.stroke(); }
+    if(s.fx.shield>0){ ctx.strokeStyle='rgba(43,183,255,.85)'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(s.x,s.y,r*2.1,0,6.2832); ctx.stroke(); }
+    if(s.fx.mag>0){ ctx.strokeStyle='rgba(255,90,122,.4)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(s.x,s.y,r*2.8+4*Math.sin(clock*6),0,6.2832); ctx.stroke(); }
   }
   ctx.globalAlpha=1;
 }
@@ -789,7 +834,7 @@ window.addEventListener('orientationchange',()=>setTimeout(resize,150));
 // 选蛇的配色和头
 const skinBox=$('skins'), headBox=$('heads');
 function headBtns(){ Array.prototype.forEach.call(headBox.children,(b,i)=>{ b.classList.toggle('on',i===headPick); try{ b.style.backgroundImage='url('+headSprite(i,skinPick).toDataURL()+')'; }catch(e){} }); }
-SKINS.forEach((c,i)=>{
+SKINS.slice(0,PLAYER_SKINS).forEach((c,i)=>{
   const b=document.createElement('button');
   b.className='sk'+(i===0?' on':''); b.setAttribute('aria-label','配色 '+(i+1));
   b.style.background='repeating-linear-gradient(45deg,'+c[0]+' 0 8px,'+c[1]+' 8px 12px)';
@@ -803,7 +848,7 @@ HEAD_NAMES.forEach((nm,i)=>{
   headBox.appendChild(b);
 });
 try{ const k=parseInt(localStorage.getItem('snake-arena-head'),10); if(k>=0&&k<HEAD_NAMES.length) headPick=k; }catch(e){}
-try{ const k=parseInt(localStorage.getItem('snake-arena-skin'),10); if(k>=0&&k<SKINS.length){ skinPick=k; Array.prototype.forEach.call(skinBox.children,(x,i)=>x.classList.toggle('on',i===k)); } }catch(e){}
+try{ const k=parseInt(localStorage.getItem('snake-arena-skin'),10); if(k>=0&&k<PLAYER_SKINS){ skinPick=k; Array.prototype.forEach.call(skinBox.children,(x,i)=>x.classList.toggle('on',i===k)); } }catch(e){}
 
 /* ---------- 主循环 ---------- */
 let last=0, workEma=4, gapEma=16, fastGap=100, slowT=0, fastT=0, raises=0;
@@ -837,7 +882,7 @@ function frame(t){
     if(workEma<3.5&&gapEma<fastGap*1.08+0.5&&quality<1&&raises<2){ fastT+=dt; if(fastT>12){ quality=Math.min(1,quality+0.15); raises++; fastT=0; resize(); } } else fastT=0;
   }
 }
-for(let t=0;t<HEAD_NAMES.length;t++) for(let k=0;k<SKINS.length;k++) headSprite(t,k);      // 开局前把 64 种蛇头都画好,游戏中不再临时生成
+for(let t=0;t<HEAD_NAMES.length;t++) for(let k=0;k<SKINS.length;k++) headSprite(t,k);      // 开局前把所有蛇头(8 种头 × 12 种颜色)都画好,游戏中不再临时生成
 applyQ(); initWorld(); showBest(); sndBtn(); headBtns();
 setTimeout(resize,60);
 requestAnimationFrame(frame);
