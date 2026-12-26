@@ -135,6 +135,8 @@ button{font-family:inherit;touch-action:manipulation}
   <div class="card">
     <h2>暂停</h2>
     <button class="btn" id="bResume">继续游戏</button>
+    <button class="btn b3" id="bQ">画质:自动</button>
+    <p class="sub">卡顿时把画质切到"流畅"</p>
     <button class="btn b3" id="bQuit">回到主菜单</button>
   </div>
 </div>
@@ -199,7 +201,7 @@ function makeSnake(name,skinI,isPlayer,score,head){
   place(s); makeLabel(s); return s;
 }
 function makeLabel(s){                            // 名字只画一次存成小图,之后每帧直接贴
-  const c=document.createElement('canvas'), g=c.getContext('2d');
+  const c=s.label||document.createElement('canvas'), g=c.getContext('2d');      // 复活时重复用同一张小图,不反复新建
   g.font='700 24px '+FONT;
   const w=Math.ceil((g.measureText(s.name)||0).width||s.name.length*24)+8;
   c.width=w; c.height=32;
@@ -248,7 +250,7 @@ function stepSnake(s,dt){
   s.boosting=boosting;
   sizeOf(s);
   const max=Math.ceil(s.len/STEP)*2;
-  if(s.pts.length>max) s.pts.splice(0,s.pts.length-max);
+  if(s.pts.length>max){ s.pts.copyWithin(0,s.pts.length-max); s.pts.length=max; }      // 就地挪动,不产生临时数组
 }
 
 /* ---------- 空间网格:每帧把所有蛇身的点放进格子,碰撞和电脑避障都查它 ---------- */
@@ -370,8 +372,9 @@ function kill(s,k){
 }
 function say(t,me){ feed.push({t:t,me:me,life:3}); if(feed.length>3) feed.shift(); feedDirty=true; }
 
+const dead=[];
 function collisions(){
-  const dead=[];
+  dead.length=0;
   for(let si=0;si<snakes.length;si++){
     const s=snakes[si]; if(!s.alive) continue;
     const e=s.r*0.5;
@@ -540,7 +543,7 @@ function sfx(n){
 }
 
 /* ---------- 绘制 ---------- */
-const cv=$('cv'), ctx=cv.getContext('2d',{alpha:false})||cv.getContext('2d');
+const cv=$('cv'), ctx=cv.getContext('2d',{alpha:false,desynchronized:true})||cv.getContext('2d');
 let sw=0, sh=0, dpr=1, viewBase=1, padL=10, padT=8, quality=1;
 function resize(){
   sw=window.innerWidth; sh=window.innerHeight;
@@ -770,6 +773,7 @@ function pause(on){ if(on&&state==='play'){ state='paused'; show('pause',true); 
 $('bPause').addEventListener('click',()=>pause(true));
 $('bResume').addEventListener('click',()=>pause(false));
 $('bQuit').addEventListener('click',toMenu);
+$('bQ').addEventListener('click',()=>{ qMode=(qMode+1)%3; try{ localStorage.setItem('snake-arena-q',String(qMode)); }catch(e){} applyQ(); });
 $('bHome').addEventListener('click',toMenu);
 $('bAgain').addEventListener('click',()=>startGame(mode));
 $('bEndless').addEventListener('click',()=>startGame('endless'));
@@ -802,7 +806,13 @@ try{ const k=parseInt(localStorage.getItem('snake-arena-head'),10); if(k>=0&&k<H
 try{ const k=parseInt(localStorage.getItem('snake-arena-skin'),10); if(k>=0&&k<SKINS.length){ skinPick=k; Array.prototype.forEach.call(skinBox.children,(x,i)=>x.classList.toggle('on',i===k)); } }catch(e){}
 
 /* ---------- 主循环 ---------- */
-let last=0, workEma=4, gapEma=16, slowT=0, fastT=0, raises=0;
+let last=0, workEma=4, gapEma=16, fastGap=100, slowT=0, fastT=0, raises=0;
+let qMode=0;                                       // 画质:0 自动  1 流畅(低分辨率)  2 高清(不自动降)
+try{ qMode=Math.min(2,Math.max(0,parseInt(localStorage.getItem('snake-arena-q'),10)||0)); }catch(e){}
+function applyQ(){
+  quality=qMode===1?0.6:1; slowT=fastT=0; raises=0; workEma=4; gapEma=fastGap<100?fastGap:16;
+  resize(); $('bQ').textContent='画质:'+['自动','流畅','高清'][qMode];
+}
 function frame(t){
   requestAnimationFrame(frame);
   if(!last){ last=t; return; }
@@ -813,17 +823,22 @@ function frame(t){
   const t0=performance.now();
   tick(dt);
   render();
-  // 自动调画质:连续一段时间画不过来就降低画布分辨率换流畅;长时间很轻松再升回去(最多升两次,避免来回跳)
-  workEma+=(performance.now()-t0-workEma)*0.06; gapEma+=(Math.min(gap,100)-gapEma)*0.06;
-  if(workEma>10||(gapEma>21&&workEma>5.5)){
+  if(qMode!==0) return;
+  // 自动调画质。两种信号:一是本帧计算加绘制本身就慢;二是帧间隔明显比这块屏幕最顺的时候长(显卡跟不上)。
+  // fastGap 记录"最顺时的帧间隔",这样省电模式下固定 30 帧不会被误判成卡顿
+  if(gap>250){ gapEma=fastGap<100?fastGap:16; return; }                     // 刚从后台切回来,不算
+  workEma+=(performance.now()-t0-workEma)*0.06; gapEma+=(gap-gapEma)*0.06;
+  fastGap=Math.min(fastGap*1.0005,gap);
+  if(workEma>10||gapEma>fastGap*1.3+1){
     slowT+=dt; fastT=0;
-    if(slowT>1.2&&quality>0.55){ quality=Math.max(0.55,quality-0.15); slowT=0; workEma=4; gapEma=16; resize(); }
+    if(slowT>1.2&&quality>0.55){ quality=Math.max(0.55,quality-0.15); slowT=0; workEma=4; gapEma=fastGap; resize(); }
   } else {
-    slowT=0;
-    if(workEma<3.5&&quality<1&&raises<2){ fastT+=dt; if(fastT>12){ quality=Math.min(1,quality+0.15); raises++; fastT=0; resize(); } } else fastT=0;
+    slowT=0;                                       // 长时间很轻松再升回去,最多升两次,避免来回跳
+    if(workEma<3.5&&gapEma<fastGap*1.08+0.5&&quality<1&&raises<2){ fastT+=dt; if(fastT>12){ quality=Math.min(1,quality+0.15); raises++; fastT=0; resize(); } } else fastT=0;
   }
 }
-resize(); initWorld(); showBest(); sndBtn(); headBtns();
+for(let t=0;t<HEAD_NAMES.length;t++) for(let k=0;k<SKINS.length;k++) headSprite(t,k);      // 开局前把 64 种蛇头都画好,游戏中不再临时生成
+applyQ(); initWorld(); showBest(); sndBtn(); headBtns();
 setTimeout(resize,60);
 requestAnimationFrame(frame);
 
