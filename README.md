@@ -7,7 +7,7 @@
 | 游戏 | 在线地址 | 文件 |
 |---|---|---|
 | 像素坦克 | https://cryptogqw.github.io/pixel-tank/ | `index.html` |
-| 彩蛇竞技场(多蛇乱斗的贪吃蛇) | https://cryptogqw.github.io/pixel-tank/snake/ | `snake/index.html` |
+| 彩蛇竞技场 / Snake Arena(多蛇乱斗的贪吃蛇,可切换英文和中文,默认英文) | https://cryptogqw.github.io/pixel-tank/snake/ | `snake/index.html` |
 
 以后新增的游戏各占一个子目录。
 

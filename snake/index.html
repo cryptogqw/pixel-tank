@@ -59,35 +59,50 @@ button{font-family:inherit;touch-action:manipulation}
 #feed div.me{background:var(--a1)}
 #boost{position:absolute;right:calc(env(safe-area-inset-right) + 22px);bottom:calc(env(safe-area-inset-bottom) + 36px);
   width:min(24vw,108px);height:min(24vw,108px);border-radius:50%;background:var(--gold);color:#5a3d00;
-  display:grid;place-items:center;font-size:17px;font-weight:800;letter-spacing:.08em;
+  display:grid;place-items:center;font-size:16px;font-weight:800;letter-spacing:.06em;
   box-shadow:0 6px 0 #c48a00,inset 0 3px 0 rgba(255,255,255,.4);pointer-events:auto;touch-action:none;cursor:pointer}
 #boost.on{transform:translateY(4px);box-shadow:0 2px 0 #c48a00}
 </style>
 <div id="hud" hidden>
   <div id="stats">
-    <div class="chip"><span>长度</span><b id="sLen">10</b></div>
-    <div class="chip"><span>击败</span><b id="sKill">0</b></div>
-    <div class="chip" id="timeBox" hidden><span>剩余</span><b id="sTime">3:00</b></div>
+    <div class="chip"><span data-i="len">Length</span><b id="sLen">10</b></div>
+    <div class="chip"><span data-i="kos">KOs</span><b id="sKill">0</b></div>
+    <div class="chip" id="timeBox" hidden><span data-i="time">Time</span><b id="sTime">3:00</b></div>
   </div>
-  <ol id="board" aria-label="排行榜"></ol>
+  <ol id="board" data-ia="aBoard" aria-label="Leaderboard"></ol>
   <div id="topBtns">
-    <button class="ib" id="bPause" aria-label="暂停">Ⅱ</button>
-    <button class="ib" id="bSnd" aria-label="声音开关">♪</button>
+    <button class="ib" id="bPause" data-ia="aPause" aria-label="Pause">Ⅱ</button>
+    <button class="ib" id="bSnd" data-ia="aSnd" aria-label="Sound on or off">♪</button>
   </div>
   <div id="feed" aria-live="polite"></div>
-  <div id="boost" role="button" aria-label="按住加速">加速</div>
+  <div id="boost" role="button" data-ia="aBoost" aria-label="Hold to boost" data-i="boost">BOOST</div>
 </div>
 
 <style>
-.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(238,243,249,.5)}
-.card{background:#fff;border-radius:26px;padding:22px 22px 20px;width:min(92vw,372px);max-height:96%;overflow:auto;text-align:center;
-  display:flex;flex-direction:column;gap:13px;box-shadow:0 0 0 3px var(--ink),0 10px 0 3px rgba(31,42,68,.16)}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(238,243,249,.5);
+  padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 14px)}
+.card{background:#fff;border-radius:26px;padding:18px 20px 18px;width:min(100%,372px);max-height:100%;overflow-y:auto;text-align:center;
+  touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;      /* 屏幕太矮时,卡片内部可以上下滑动 */
+  display:flex;flex-direction:column;gap:11px;box-shadow:0 0 0 3px var(--ink),0 10px 0 3px rgba(31,42,68,.16)}
+.langs{display:flex;gap:6px;justify-content:center;margin:-6px 0 -4px}
+.lg{border:0;border-radius:999px;padding:5px 14px;font-size:12px;font-weight:700;background:#f1f5fa;color:var(--mute);box-shadow:0 0 0 2px #c9d3e2;cursor:pointer}
+.lg.on{background:var(--ink);color:#fff;box-shadow:none}
 .card h1{margin:0;font-size:36px;line-height:1.1;letter-spacing:.06em;font-weight:900;color:var(--ink);text-wrap:balance}
 .card h1 em{font-style:normal;color:var(--a1)}
 .card h2{margin:0;font-size:26px;font-weight:900;letter-spacing:.04em}
 .sub{margin:0;font-size:12px;color:var(--mute);letter-spacing:.04em}
-.hint{margin:0;font-size:13px;line-height:1.6;color:var(--mute);text-align:left}
-.lab{font-size:12px;color:var(--mute);margin:2px 0 -4px}
+.hint{margin:0;font-size:13px;line-height:1.55;color:var(--mute);text-align:left}
+.how{border:0;background:none;align-self:center;padding:0 6px;font-size:13px;font-weight:700;color:#1487c4;text-decoration:underline;cursor:pointer}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modes .btn{padding:11px 4px 12px;font-size:16px}
+.card>*{flex:none}
+@media (max-height:720px){
+  .card{gap:8px;padding:14px 18px 14px;border-radius:22px}
+  .card h1{font-size:30px}
+  .sp{height:40px}
+  .lab{margin:0 0 -3px}
+}
+.lab{font-size:12px;color:var(--mute);margin:1px 0 -4px}
 .skins{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
 .sk{width:31px;height:31px;border-radius:50%;border:3px solid #fff;padding:0;box-shadow:0 0 0 2px #c9d3e2;cursor:pointer}
 .sk.on{box-shadow:0 0 0 3px var(--ink)}
@@ -106,63 +121,70 @@ button{font-family:inherit;touch-action:manipulation}
 .btn.b2{background:var(--a2);box-shadow:0 5px 0 #1487c4}
 .btn.b3{background:#e9eef6;color:var(--ink);box-shadow:0 5px 0 #c3cede}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(31,42,68,.3)}
-.btn:focus-visible,.sk:focus-visible,.hd:focus-visible,.pt:focus-visible,.sp:focus-visible,.ib:focus-visible{outline:3px solid var(--a2);outline-offset:2px}
+.btn:focus-visible,.lg:focus-visible,.sk:focus-visible,.hd:focus-visible,.pt:focus-visible,.sp:focus-visible,.ib:focus-visible{outline:3px solid var(--a2);outline-offset:2px}
 .res{display:flex;gap:8px;justify-content:center}
 .res .chip{background:#f1f5fa;box-shadow:none;min-width:74px;padding:7px 8px}
 .res .chip b{font-size:22px}
 </style>
 <div class="ov" id="menu">
   <div class="card">
-    <p class="sub">制作者:暴走恭亲王</p>
-    <h1>彩蛇<em>竞技场</em></h1>
-    <p class="hint">拖动屏幕控制方向,吃彩豆变长。让别的蛇的头撞上你的身体就能击败它,它会变成一路彩豆。自己的头别撞到别人和围墙。你的蛇有一圈白边,电脑蛇不会用和你相近的颜色。按住"加速"冲刺,但会消耗长度。大彩豆分数更高,地上还有磁铁、护盾、疾风、双倍四种道具。</p>
-    <div class="lab">特别的蛇</div>
+    <div class="langs" role="group" aria-label="Language / 语言">
+      <button class="lg" id="lgEn">English</button>
+      <button class="lg" id="lgZh">中文</button>
+    </div>
+    <p class="sub" data-i="by">Made by 暴走恭亲王</p>
+    <h1 data-i="h1">Snake <em>Arena</em></h1>
+    <button class="how" id="bHow" data-i="how" aria-expanded="false">How to play</button>
+    <p class="hint" id="hint" data-i="hint" hidden></p>
+    <div class="lab" data-i="lSpecial">Special snakes</div>
     <div class="skins" id="specials"></div>
-    <div class="lab" id="labNormal">或者自己搭配:颜色</div>
+    <div class="lab" id="labNormal" data-i="lColor">Or build your own: color</div>
     <div class="skins" id="skins"></div>
-    <div class="lab">头</div>
+    <div class="lab" data-i="lHead">Head</div>
     <div class="skins" id="heads"></div>
-    <div class="lab">身体</div>
+    <div class="lab" data-i="lBody">Body</div>
     <div class="skins" id="pats"></div>
-    <button class="btn" id="bEndless">无尽模式<small>被击败就结束,看能长到多长</small></button>
-    <button class="btn b2" id="bTimed">限时模式<small>三分钟,被击败可以复活,比最后排名</small></button>
-    <p class="sub" id="best">还没有记录</p>
+    <div class="modes">
+      <button class="btn" id="bEndless" data-i="mEndless">Endless<small>Until knocked out</small></button>
+      <button class="btn b2" id="bTimed" data-i="mTimed">Timed<small>3 min, with revives</small></button>
+    </div>
+    <p class="sub" id="best"></p>
   </div>
 </div>
 <div class="ov" id="over" hidden>
   <div class="card">
-    <h2 id="oTitle">被击败了</h2>
+    <h2 id="oTitle"></h2>
     <p class="sub" id="oSub"></p>
     <div class="res">
-      <div class="chip"><span>长度</span><b id="oLen">0</b></div>
-      <div class="chip"><span>击败</span><b id="oKill">0</b></div>
-      <div class="chip"><span id="oRankLab">最高排名</span><b id="oRank">-</b></div>
+      <div class="chip"><span data-i="len">Length</span><b id="oLen">0</b></div>
+      <div class="chip"><span data-i="kos">KOs</span><b id="oKill">0</b></div>
+      <div class="chip"><span id="oRankLab"></span><b id="oRank">-</b></div>
     </div>
     <p class="sub" id="oBest"></p>
-    <button class="btn" id="bAgain">再来一局</button>
-    <button class="btn b3" id="bHome">回到主菜单</button>
+    <button class="btn" id="bAgain" data-i="again">Play again</button>
+    <button class="btn b3" id="bHome" data-i="home">Main menu</button>
   </div>
 </div>
 <div class="ov" id="revive" hidden>
   <div class="card">
-    <h2>被击败了</h2>
+    <h2 data-i="ko">Knocked out!</h2>
     <p class="sub" id="rSub"></p>
     <div class="res">
-      <div class="chip"><span>长度</span><b id="rLen">0</b></div>
-      <div class="chip"><span>击败</span><b id="rKill">0</b></div>
-      <div class="chip"><span>被击败</span><b id="rDead">0</b></div>
+      <div class="chip"><span data-i="len">Length</span><b id="rLen">0</b></div>
+      <div class="chip"><span data-i="kos">KOs</span><b id="rKill">0</b></div>
+      <div class="chip"><span data-i="kod">Knocked out</span><b id="rDead">0</b></div>
     </div>
-    <button class="btn" id="bRevive">复活继续</button>
-    <button class="btn b3" id="bRHome">回到主菜单(可以换一条蛇)</button>
+    <button class="btn" id="bRevive" data-i="revive">Revive</button>
+    <button class="btn b3" id="bRHome" data-i="homeChange">Main menu (change snake)</button>
   </div>
 </div>
 <div class="ov" id="pause" hidden>
   <div class="card">
-    <h2>暂停</h2>
-    <button class="btn" id="bResume">继续游戏</button>
-    <button class="btn b3" id="bQ">画质:自动</button>
-    <p class="sub">卡顿时把画质切到"流畅"</p>
-    <button class="btn b3" id="bQuit">回到主菜单</button>
+    <h2 data-i="paused">Paused</h2>
+    <button class="btn" id="bResume" data-i="resume">Resume</button>
+    <button class="btn b3" id="bQ"></button>
+    <p class="sub" data-i="qTip">If the game stutters, switch quality to "Smooth"</p>
+    <button class="btn b3" id="bQuit" data-i="home">Main menu</button>
   </div>
 </div>
 
@@ -184,25 +206,60 @@ const BOT_SKINS=12;                                // 电脑蛇只从前 12 种�
 const PLAYER_SKINS=8;                              // 前 8 种玩家可选;后 4 种(青、黄绿、棕、灰)只给电脑蛇用
 // 和每种颜色"看起来接近"的颜色:玩家选了某种颜色后,电脑蛇既不用这种,也不用和它接近的
 const NEAR=[[7,5],[8,6],[9,8],[5,9],[7,1],[3,0,10],[1,11],[0,4],[1,2],[2,3],[5],[6],[0,7,4],[6,4,1]];
-const PAT_NAMES=['浅色横纹','纯色','圆点','中间一条线','深色宽纹','一串圆球'];
+const PAT_NAMES=[['Light stripes','Plain','Dots','Center line','Dark bands','Beads'],['浅色横纹','纯色','圆点','中间一条线','深色宽纹','一串圆球']];
 const PATS=6;
 // 特别的蛇:各有专属的颜色、头饰和身体,只能在开始菜单里单独选,电脑蛇不会用
-const SPECIALS=[{name:'Eva',skinI:12,head:8,pat:6,tip:'彩虹身体 · 蝴蝶结兔子'},{name:'Ting',skinI:13,head:9,pat:7,tip:'星空身体 · 额头有星星的猫'}];
+const SPECIALS=[{name:'Eva',skinI:12,head:8,pat:6,tip:['rainbow body, bunny with a bow','彩虹身体 · 蝴蝶结兔子']},{name:'Ting',skinI:13,head:9,pat:7,tip:['starry body, cat with a star','星空身体 · 额头有星星的猫']}];
 const RAINBOW=['#ff5a7a','#ff9f43','#ffd93d','#4cd97b','#4db8ff','#a77bff'];
 const STAR=[]; for(let i=0;i<10;i++){ const a=-1.5708+i*0.62832, k=i&1?0.45:1; STAR.push(Math.cos(a)*k,Math.sin(a)*k); }      // 五角星的 10 个顶点                                      // 身体花纹:0 浅色横纹 1 纯色 2 圆点 3 中间一条线 4 深色宽纹 5 一节一节的珠子
 const FCOL=['#ff5a7a','#2bb7ff','#31c48d','#ffb400','#9b6bff','#ff8a3d','#ff4fc3','#19c2c2'];
 const PAL=FCOL.concat(SKINS.map(k=>k[0]));        // 彩豆用的颜色表:8 种普通色 + 8 种蛇身主色
-const HEAD_NAMES=['小蛇','猫咪','小熊','兔子','青蛙','小猪','小鸡','狐狸'];
-const ITEMS=[                                     // 道具:名字、说明、持续秒数、颜色
-  {k:'mag',name:'磁铁',tip:'远处的彩豆也会被吸过来',dur:10,col:'#ff5a7a'},
-  {k:'shield',name:'护盾',tip:'撞到别的蛇不会输',dur:8,col:'#2bb7ff'},
-  {k:'speed',name:'疾风',tip:'跑得更快,加速不掉长度',dur:7,col:'#ffb400'},
-  {k:'dbl',name:'双倍',tip:'吃彩豆分数翻倍',dur:12,col:'#9b6bff'}];
+const HEAD_NAMES=[['Snake','Cat','Bear','Bunny','Frog','Pig','Chick','Fox'],['小蛇','猫咪','小熊','兔子','青蛙','小猪','小鸡','狐狸']];
+const HEADS=8;
+const ITEMS=[                                     // 道具:名字和说明(英文 / 中文)、持续秒数、颜色
+  {k:'mag',n:['Magnet','磁铁'],tip:['pulls in beans from far away','远处的彩豆也会被吸过来'],dur:10,col:'#ff5a7a'},
+  {k:'shield',n:['Shield','护盾'],tip:['bumping into snakes will not knock you out','撞到别的蛇不会输'],dur:8,col:'#2bb7ff'},
+  {k:'speed',n:['Turbo','疾风'],tip:['faster, and boosting costs no length','跑得更快,加速不掉长度'],dur:7,col:'#ffb400'},
+  {k:'dbl',n:['Double','双倍'],tip:['beans are worth double','吃彩豆分数翻倍'],dur:12,col:'#9b6bff'}];
 const ITEM_N=7;
 const FONT='"PingFang SC","HarmonyOS Sans SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif';
-const NAMES=['蛇皮走位','小青龙','面条君','麻花辫','长长久久','别追我','吃货本货','一条咸鱼','绕你三圈','弯弯绕','小辣条','滑溜溜',
-  '碰瓷专家','转圈圈','躺赢选手','路过打酱油','慢吞吞','嗖嗖嗖','芝麻球','奶茶三分糖','摸鱼冠军','熬夜选手','不吃香菜','橘猫胖胖',
-  '年糕','汤圆','糯米团','豆沙包','今天也很饿','急转弯','小旋风','大胃王','软绵绵','贴边走','弹簧','甜甜圈'];
+const NAMES=[                                     // 电脑蛇的名字:英文一套,中文一套
+  ['Noodle','Slider','Wiggles','Zigzag','Curly','Snacky','Speedy','Sleepy','Twister','Pickle','Pretzel','Jellybean','Waffles','Biscuit','Mochi','Dumpling',
+   'Peanut','Sprout','Bubbles','Ziggy','Loopy','Nibbles','Scooter','Dash','Pudding','Tofu','Bagel','Taco','Nacho','Pepper','Maple','Cocoa','Boba','Doodle','Hissy','Mango'],
+  ['蛇皮走位','小青龙','面条君','麻花辫','长长久久','别追我','吃货本货','一条咸鱼','绕你三圈','弯弯绕','小辣条','滑溜溜',
+   '碰瓷专家','转圈圈','躺赢选手','路过打酱油','慢吞吞','嗖嗖嗖','芝麻球','奶茶三分糖','摸鱼冠军','熬夜选手','不吃香菜','橘猫胖胖',
+   '年糕','汤圆','糯米团','豆沙包','今天也很饿','急转弯','小旋风','大胃王','软绵绵','贴边走','弹簧','甜甜圈']];
+
+/* ---------- 语言:0 英文(默认)  1 中文。每条文字写成 [英文, 中文] ---------- */
+const I18N={
+  title:['Snake Arena','彩蛇竞技场'],
+  by:['Made by 暴走恭亲王','制作者:暴走恭亲王'],
+  h1:['Snake <em>Arena</em>','彩蛇<em>竞技场</em>'],
+  hint:["Drag anywhere to steer and eat beans to grow. When another snake's head hits your body, it is knocked out and turns into beans. Keep your own head away from other snakes and the wall. Hold BOOST to sprint, which costs length. Big beans are worth more, and there are four power-ups on the ground.",
+        '拖动屏幕控制方向,吃彩豆变长。别的蛇的头撞上你的身体就会被击败,变成一路彩豆;你自己的头别撞到别人和围墙。按住"加速"冲刺,但会消耗长度。大彩豆分数更高,地上还有四种道具。'],
+  lSpecial:['Special snakes','特别的蛇'], lColor:['Or build your own: color','或者自己搭配:颜色'], lHead:['Head','头'], lBody:['Body','身体'],
+  how:['How to play','怎么玩'],
+  mEndless:['Endless<small>Until knocked out</small>','无尽模式<small>被击败就结束</small>'],
+  mTimed:['Timed<small>3 min, with revives</small>','限时模式<small>三分钟,可复活</small>'],
+  len:['Length','长度'], kos:['KOs','击败'], time:['Time','剩余'], kod:['Knocked out','被击败'], boost:['BOOST','加速'],
+  again:['Play again','再来一局'], home:['Main menu','回到主菜单'], homeChange:['Main menu (change snake)','回到主菜单(可以换一条蛇)'],
+  revive:['Revive','复活继续'], paused:['Paused','暂停'], resume:['Resume','继续游戏'],
+  qTip:['If the game stutters, switch quality to "Smooth"','卡顿时把画质切到"流畅"'],
+  q:['Quality: ','画质:'], q0:['Auto','自动'], q1:['Smooth','流畅'], q2:['Sharp','高清'],
+  ko:['Knocked out!','被击败了'], timeUp:["Time's up!",'时间到'],
+  subEndless:['Endless mode','无尽模式'], subTimed:['Timed mode · knocked out {0} times','三分钟限时模式 · 途中被击败 {0} 次'],
+  rSub:['Timed mode · {0} left, timer paused','限时模式 · 还剩 {0},倒计时已暂停'],
+  rankBest:['Best rank','最高排名'], rankFinal:['Final rank','最终排名'], rankN:['#{0}','第 {0}'],
+  newRec:['New record!','新纪录!'], bestLen:['Best length {0}','历史最长 {0}'],
+  bestLine:['Best length {0} · Most KOs in a game {1}','历史最长 {0} · 单局最多击败 {1}'], noRec:['No record yet','还没有记录'],
+  you:['You','你'], sKoBy:['{0} knocked you out','你被 {0} 击败了'], sWall:['You hit the wall','你撞墙了'], sKo:['You knocked out {0}','你击败了 {0}'],
+  aBoard:['Leaderboard','排行榜'], aPause:['Pause','暂停'], aSnd:['Sound on or off','声音开关'], aBoost:['Hold to boost','按住加速'],
+  aColor:['Color ','配色 '], aHead:['Head: ','头:'], aBody:['Body: ','身体:'], aSpecial:['Special snake ','特别的蛇 ']
+};
+let lang=0;
+try{ if(localStorage.getItem('snake-arena-lang')==='zh') lang=1; }catch(e){}
+function T(k){ return I18N[k][lang]; }
+function fmt(k,a,b){ return I18N[k][lang].replace('{0}',a).replace('{1}',b); }
 
 /* ---------- 状态 ---------- */
 let state='menu', mode='endless', timeLeft=0, clock=0;
@@ -265,7 +322,7 @@ function place(s){
   for(let i=0;i<n;i++){ const d=(n-i)*0.6; s.pts[i*2]=x-ca*d; s.pts[i*2+1]=y-sa*d; }
 }
 function resetBot(s){
-  for(let t=0;t<12;t++){ s.name=pick(NAMES); if(!snakes.some(o=>o!==s&&o.name===s.name)) break; }      // 尽量不重名
+  for(let t=0;t<12;t++){ s.name=pick(NAMES[lang]); if(!snakes.some(o=>o!==s&&o.name===s.name)) break; }      // 尽量不重名
   for(let t=0;t<40;t++){                           // 配色 + 花纹:避开玩家的颜色和相近色,并且尽量和场上别的蛇都不一样
     s.skinI=Math.random()*BOT_SKINS|0; s.pat=Math.random()*PATS|0;
     if(avoidPat>=0&&s.pat===avoidPat) s.pat=(s.pat+1+(Math.random()*(PATS-1)|0))%PATS;      // 换成另外五种之一
@@ -276,7 +333,7 @@ function resetBot(s){
   if(avoidSkin>=0&&(s.skinI===avoidSkin||NEAR[avoidSkin].indexOf(s.skinI)>=0)){      // 万一 40 次都没抽到,直接取第一种安全的颜色
     for(let k=0;k<BOT_SKINS;k++) if(k!==avoidSkin&&NEAR[avoidSkin].indexOf(k)<0){ s.skinI=k; break; }
   }
-  s.skin=SKINS[s.skinI]; s.head=Math.random()*HEAD_NAMES.length|0;
+  s.skin=SKINS[s.skinI]; s.head=Math.random()*HEADS|0;
   s.score=Math.random()<0.22?Math.round(rnd(120,380)):Math.round(rnd(0,60));
   s.alive=true; s.inv=2.5; s.kills=0; s.boost=false; s.boostT=0; s.drain=0; s.aggr=Math.random(); s.atkT=0; s.atkCd=rnd(1,5);
   place(s); makeLabel(s);
@@ -414,8 +471,8 @@ function kill(s,k){
   for(let i=0;i<16;i++){ const a=rnd(0,6.28), sp=rnd(60,220); parts.push({x:s.x,y:s.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,c:s.skin[i%2]}); }
   if(k&&k!==s&&k.alive) k.kills++;
   if(state==='play'){
-    if(s.isPlayer) say(k?('你被 '+k.name+' 击败了'):'你撞墙了',false);
-    else if(k&&k.isPlayer){ say('你击败了 '+s.name,true); sfx('kill'); }
+    if(s.isPlayer) say(k?fmt('sKoBy',k.name):T('sWall'),false);
+    else if(k&&k.isPlayer){ say(fmt('sKo',s.name),true); sfx('kill'); }
   }
   if(s.isPlayer) playerDied(); else s.respawn=rnd(1.2,4);
 }
@@ -456,7 +513,7 @@ function eat(dt){
       const it=items[i], dx=s.x-it.x, dy=s.y-it.y, rr=s.r+17;
       if(dx*dx+dy*dy<rr*rr){
         const d=ITEMS[it.t]; s.fx[d.k]=d.dur; items.splice(i,1);
-        if(s.isPlayer&&state==='play'){ say(d.name+':'+d.tip,true); sfx('item'); }
+        if(s.isPlayer&&state==='play'){ say(d.n[lang]+(lang?':':': ')+d.tip[lang],true); sfx('item'); }
       }
     }
   }
@@ -466,14 +523,14 @@ function eat(dt){
 function initWorld(){
   snakes=[]; foods=[]; items=[]; itemT=0; natural=0; parts=[]; player=null; feed=[]; feedDirty=true; camBot=null;
   buildGrid();                                    // 清空上一局留下的网格
-  for(let i=0;i<BOTS;i++){ const s=makeSnake(pick(NAMES),0,false,0,0); snakes.push(s); resetBot(s); }
+  for(let i=0;i<BOTS;i++){ const s=makeSnake(pick(NAMES[lang]),0,false,0,0); snakes.push(s); resetBot(s); }
   while(natural<FOOD_N) scatter();
   for(let i=0;i<5;i++) addItem();
 }
 function startGame(m){
   const sp=specialPick>=0?SPECIALS[specialPick]:null;
   mode=m; avoidSkin=sp?sp.skinI:skinPick; avoidPat=sp?sp.pat:patPick; initWorld();
-  player=makeSnake(sp?sp.name:'你',sp?sp.skinI:skinPick,true,0,sp?sp.head:headPick); player.pat=sp?sp.pat:patPick; player.inv=3; snakes.push(player);
+  player=makeSnake(sp?sp.name:T('you'),sp?sp.skinI:skinPick,true,0,sp?sp.head:headPick); player.pat=sp?sp.pat:patPick; player.inv=3; snakes.push(player);
   input.ta=player.a; input.joy=null; input.bboost=input.mboost=input.kboost=false;
   timeLeft=TIMED_SEC; deaths=0; bestRank=99; deadT=0; clock=0; boardT=0;
   cam.x=player.x; cam.y=player.y;
@@ -491,7 +548,7 @@ function playerDied(){
 function askRevive(){                              // 限时模式被击败:弹出菜单,选复活继续还是回主菜单;这期间倒计时暂停
   state='dead';
   const t=Math.ceil(timeLeft);
-  $('rSub').textContent='限时模式 · 还剩 '+(t/60|0)+':'+('0'+t%60).slice(-2)+',倒计时已暂停';
+  $('rSub').textContent=fmt('rSub',(t/60|0)+':'+('0'+t%60).slice(-2));
   $('rLen').textContent=10+player.score; $('rKill').textContent=player.kills; $('rDead').textContent=deaths;
   input.joy=null; input.bboost=input.mboost=input.kboost=false; boostEl.classList.remove('on');
   show('revive',true);
@@ -506,19 +563,19 @@ function rankOf(s){ let r=1; for(let i=0;i<snakes.length;i++){ const o=snakes[i]
 function finish(){
   state='over';
   const len=10+player.score, timed=mode==='timed', rk=timed?rankOf(player):bestRank;
-  $('oTitle').textContent=timed?'时间到':'被击败了';
-  $('oSub').textContent=timed?('三分钟限时模式 · 途中被击败 '+deaths+' 次'):'无尽模式';
+  $('oTitle').textContent=timed?T('timeUp'):T('ko');
+  $('oSub').textContent=timed?fmt('subTimed',deaths):T('subEndless');
   $('oLen').textContent=len; $('oKill').textContent=player.kills;
-  $('oRankLab').textContent=timed?'最终排名':'最高排名';
-  $('oRank').textContent=rk>90?'-':('第 '+rk);
+  $('oRankLab').textContent=timed?T('rankFinal'):T('rankBest');
+  $('oRank').textContent=rk>90?'-':fmt('rankN',rk);
   const rec=len>best.len;
   if(rec){ best={len:len,kills:player.kills}; try{ localStorage.setItem('snake-arena-best',JSON.stringify(best)); }catch(e){} }
-  $('oBest').textContent=rec?'新纪录!':('历史最长 '+best.len);
+  $('oBest').textContent=rec?T('newRec'):fmt('bestLen',best.len);
   showBest();
   show('hud',false); show('over',true);
 }
 function toMenu(){ state='menu'; avoidSkin=-1; avoidPat=-1; player=null; snakes=snakes.filter(s=>!s.isPlayer); show('hud',false); show('over',false); show('pause',false); show('revive',false); show('menu',true); }
-function showBest(){ $('best').textContent=best.len?('历史最长 '+best.len+' · 单局最多击败 '+best.kills):'还没有记录'; }
+function showBest(){ $('best').textContent=best.len?fmt('bestLine',best.len,best.kills):T('noRec'); }
 function show(id,on){ $(id).hidden=!on; }
 
 function tick(dt){
@@ -904,7 +961,7 @@ $('bTimed').addEventListener('click',()=>startGame('timed'));
 function sndBtn(){ $('bSnd').classList.toggle('off',!sndOn); }
 $('bSnd').addEventListener('click',()=>{ sndOn=!sndOn; try{ localStorage.setItem('snake-arena-snd',sndOn?'1':'0'); }catch(e){} sndBtn(); if(sndOn){ audio(); tone(880,0,0.06,'sine',0.05); } });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(true); });
-document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{ if(!(e.target&&e.target.closest&&e.target.closest('.card'))) e.preventDefault(); },{passive:false});      // 卡片里允许滑动,其余地方禁止页面滚动
 ['contextmenu','gesturestart','dblclick','selectstart'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 window.addEventListener('resize',resize);
 window.addEventListener('orientationchange',()=>setTimeout(resize,150));
@@ -919,7 +976,7 @@ function spBtns(){                                 // 选了特别的蛇时,下�
 function setSpecial(i){ specialPick=i; try{ localStorage.setItem('snake-arena-special',String(i)); }catch(e){} spBtns(); }
 SPECIALS.forEach((sp,i)=>{
   const b=document.createElement('button'), ic=document.createElement('i'), t=document.createElement('span');
-  b.className='sp'; b.setAttribute('aria-label','特别的蛇 '+sp.name+':'+sp.tip);
+  b.className='sp';
   try{ ic.style.backgroundImage='url('+headSprite(sp.head,sp.skinI).toDataURL()+')'; ic.style.transform='rotate(-90deg)'; }catch(e){}
   t.textContent=sp.name; b.appendChild(ic); b.appendChild(t);
   b.addEventListener('click',()=>setSpecial(specialPick===i?-1:i));
@@ -942,25 +999,25 @@ function patBtns(){ Array.prototype.forEach.call(patBox.children,(b,i)=>{ b.clas
 function headBtns(){ patBtns(); Array.prototype.forEach.call(headBox.children,(b,i)=>{ b.classList.toggle('on',i===headPick); try{ b.style.backgroundImage='url('+headSprite(i,skinPick).toDataURL()+')'; }catch(e){} }); }
 SKINS.slice(0,PLAYER_SKINS).forEach((c,i)=>{
   const b=document.createElement('button');
-  b.className='sk'+(i===0?' on':''); b.setAttribute('aria-label','配色 '+(i+1));
+  b.className='sk'+(i===0?' on':'');
   b.style.background='repeating-linear-gradient(45deg,'+c[0]+' 0 8px,'+c[1]+' 8px 12px)';
   b.addEventListener('click',()=>{ skinPick=i; try{ localStorage.setItem('snake-arena-skin',String(i)); }catch(e){} Array.prototype.forEach.call(skinBox.children,(x,k)=>x.classList.toggle('on',k===i)); headBtns(); });
   skinBox.appendChild(b);
 });
-HEAD_NAMES.forEach((nm,i)=>{
+HEAD_NAMES[0].forEach((nm,i)=>{
   const b=document.createElement('button');
-  b.className='hd'; b.setAttribute('aria-label','头:'+nm);
+  b.className='hd';
   b.addEventListener('click',()=>{ headPick=i; try{ localStorage.setItem('snake-arena-head',String(i)); }catch(e){} headBtns(); });
   headBox.appendChild(b);
 });
-PAT_NAMES.forEach((nm,i)=>{
+PAT_NAMES[0].forEach((nm,i)=>{
   const b=document.createElement('button');
-  b.className='pt'; b.setAttribute('aria-label','身体:'+nm);
+  b.className='pt';
   b.addEventListener('click',()=>{ patPick=i; try{ localStorage.setItem('snake-arena-pat',String(i)); }catch(e){} patBtns(); });
   patBox.appendChild(b);
 });
 try{ const k=parseInt(localStorage.getItem('snake-arena-pat'),10); if(k>=0&&k<PATS) patPick=k; }catch(e){}
-try{ const k=parseInt(localStorage.getItem('snake-arena-head'),10); if(k>=0&&k<HEAD_NAMES.length) headPick=k; }catch(e){}
+try{ const k=parseInt(localStorage.getItem('snake-arena-head'),10); if(k>=0&&k<HEADS) headPick=k; }catch(e){}
 try{ const k=parseInt(localStorage.getItem('snake-arena-skin'),10); if(k>=0&&k<PLAYER_SKINS){ skinPick=k; Array.prototype.forEach.call(skinBox.children,(x,i)=>x.classList.toggle('on',i===k)); } }catch(e){}
 
 /* ---------- 主循环 ---------- */
@@ -969,7 +1026,7 @@ let qMode=0;                                       // 画质:0 自动  1 流畅(
 try{ qMode=Math.min(2,Math.max(0,parseInt(localStorage.getItem('snake-arena-q'),10)||0)); }catch(e){}
 function applyQ(){
   quality=qMode===1?0.6:1; slowT=fastT=0; raises=0; workEma=4; gapEma=fastGap<100?fastGap:16;
-  resize(); $('bQ').textContent='画质:'+['自动','流畅','高清'][qMode];
+  resize(); $('bQ').textContent=T('q')+T('q'+qMode);
 }
 function frame(t){
   requestAnimationFrame(frame);
@@ -995,10 +1052,29 @@ function frame(t){
     if(workEma<3.5&&gapEma<fastGap*1.08+0.5&&quality<1&&raises<2){ fastT+=dt; if(fastT>12){ quality=Math.min(1,quality+0.15); raises++; fastT=0; resize(); } } else fastT=0;
   }
 }
-for(let t=0;t<HEAD_NAMES.length;t++) for(let k=0;k<SKINS.length;k++) headSprite(t,k);      // 开局前把所有蛇头(8 种头 × 12 种颜色)都画好,游戏中不再临时生成
+for(let t=0;t<HEADS;t++) for(let k=0;k<SKINS.length;k++) headSprite(t,k);      // 开局前把所有蛇头(8 种头 × 12 种颜色)都画好,游戏中不再临时生成
 SPECIALS.forEach(sp=>headSprite(sp.head,sp.skinI));
 [skinBox,headBox,patBox].forEach(b=>b.addEventListener('click',()=>{ if(specialPick>=0) setSpecial(-1); }));
-applyQ(); initWorld(); showBest(); sndBtn(); headBtns(); spBtns();
+// 切换语言:把页面上带 data-i 的文字、带 data-ia 的无障碍说明都换掉;主菜单背景里的电脑蛇也重新起名
+function applyLang(){
+  try{
+    document.documentElement.lang=lang?'zh-CN':'en'; document.title=T('title');
+    const m=document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(m) m.setAttribute('content',T('title'));
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'),e=>{ e.innerHTML=T(e.getAttribute('data-i')); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ia]'),e=>{ e.setAttribute('aria-label',T(e.getAttribute('data-ia'))); });
+  }catch(e){}
+  Array.prototype.forEach.call(skinBox.children,(b,i)=>b.setAttribute('aria-label',T('aColor')+(i+1)));
+  Array.prototype.forEach.call(headBox.children,(b,i)=>b.setAttribute('aria-label',T('aHead')+HEAD_NAMES[lang][i]));
+  Array.prototype.forEach.call(patBox.children,(b,i)=>b.setAttribute('aria-label',T('aBody')+PAT_NAMES[lang][i]));
+  Array.prototype.forEach.call(spBox.children,(b,i)=>b.setAttribute('aria-label',T('aSpecial')+SPECIALS[i].name+': '+SPECIALS[i].tip[lang]));
+  $('lgEn').classList.toggle('on',lang===0); $('lgZh').classList.toggle('on',lang===1);
+  $('bQ').textContent=T('q')+T('q'+qMode); showBest();
+}
+function setLang(i){ lang=i; try{ localStorage.setItem('snake-arena-lang',i?'zh':'en'); }catch(e){} applyLang(); if(state==='menu') initWorld(); }
+$('bHow').addEventListener('click',()=>{ const h=$('hint'); h.hidden=!h.hidden; $('bHow').setAttribute('aria-expanded',String(!h.hidden)); });
+$('lgEn').addEventListener('click',()=>setLang(0));
+$('lgZh').addEventListener('click',()=>setLang(1));
+applyQ(); initWorld(); showBest(); sndBtn(); headBtns(); spBtns(); applyLang();
 setTimeout(resize,60);
 requestAnimationFrame(frame);
 
@@ -1010,7 +1086,7 @@ try{
 }catch(e){}
 
 // 调试入口:自动化测试用
-window.__snake={revive:revive,setLook:(k,h,pt)=>{ skinPick=k; headPick=h; patPick=pt; },setSpecial:i=>{ specialPick=i; },headSprite:headSprite,sprItem:sprItem,tick:tick,render:render,start:startGame,resize:resize,input:input,
+window.__snake={setLang:setLang,revive:revive,setLook:(k,h,pt)=>{ skinPick=k; headPick=h; patPick=pt; },setSpecial:i=>{ specialPick=i; },headSprite:headSprite,sprItem:sprItem,tick:tick,render:render,start:startGame,resize:resize,input:input,
   peek:()=>({dbg:dbg,items:items,quality:quality,state:state,mode:mode,timeLeft:timeLeft,snakes:snakes,foods:foods,player:player,natural:natural,deaths:deaths,cam:cam})};
 })();
 </script>
