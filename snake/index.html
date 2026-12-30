@@ -93,12 +93,14 @@ button{font-family:inherit;touch-action:manipulation}
 .sk.on{box-shadow:0 0 0 3px var(--ink)}
 .hd{width:31px;height:31px;border-radius:50%;border:0;padding:0;background:#f1f5fa center/165% no-repeat;box-shadow:0 0 0 2px #c9d3e2;cursor:pointer}
 .hd.on{box-shadow:0 0 0 3px var(--ink);background-color:#fff}
+.pt{width:44px;height:31px;border-radius:10px;border:0;padding:0;background:#f1f5fa center/100% 100% no-repeat;box-shadow:0 0 0 2px #c9d3e2;cursor:pointer}
+.pt.on{box-shadow:0 0 0 3px var(--ink);background-color:#fff}
 .btn{border:0;border-radius:16px;padding:13px 10px 14px;font-size:17px;font-weight:800;color:#fff;background:var(--a1);box-shadow:0 5px 0 #c93a58;cursor:pointer}
 .btn small{display:block;font-size:11px;font-weight:600;opacity:.9;margin-top:2px}
 .btn.b2{background:var(--a2);box-shadow:0 5px 0 #1487c4}
 .btn.b3{background:#e9eef6;color:var(--ink);box-shadow:0 5px 0 #c3cede}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(31,42,68,.3)}
-.btn:focus-visible,.sk:focus-visible,.hd:focus-visible,.ib:focus-visible{outline:3px solid var(--a2);outline-offset:2px}
+.btn:focus-visible,.sk:focus-visible,.hd:focus-visible,.pt:focus-visible,.ib:focus-visible{outline:3px solid var(--a2);outline-offset:2px}
 .res{display:flex;gap:8px;justify-content:center}
 .res .chip{background:#f1f5fa;box-shadow:none;min-width:74px;padding:7px 8px}
 .res .chip b{font-size:22px}
@@ -112,6 +114,8 @@ button{font-family:inherit;touch-action:manipulation}
     <div class="skins" id="skins"></div>
     <div class="lab">选一个头</div>
     <div class="skins" id="heads"></div>
+    <div class="lab">选一种身体</div>
+    <div class="skins" id="pats"></div>
     <button class="btn" id="bEndless">无尽模式<small>被击败就结束,看能长到多长</small></button>
     <button class="btn b2" id="bTimed">限时模式<small>三分钟,可以复活,比最后排名</small></button>
     <p class="sub" id="best">还没有记录</p>
@@ -157,6 +161,7 @@ const SKINS=[['#ff5a7a','#ffd1da','#a02846'],['#2bb7ff','#d3f0ff','#1672a8'],['#
 const PLAYER_SKINS=8;                              // 前 8 种玩家可选;后 4 种(青、黄绿、棕、灰)只给电脑蛇用
 // 和每种颜色"看起来接近"的颜色:玩家选了某种颜色后,电脑蛇既不用这种,也不用和它接近的
 const NEAR=[[7,5],[8,6],[9,8],[5,9],[7,1],[3,0,10],[1,11],[0,4],[1,2],[2,3],[5],[6]];
+const PAT_NAMES=['浅色横纹','纯色','圆点','中间一条线','深色宽纹','一串圆球'];
 const PATS=6;                                      // 身体花纹:0 浅色横纹 1 纯色 2 圆点 3 中间一条线 4 深色宽纹 5 一节一节的珠子
 const FCOL=['#ff5a7a','#2bb7ff','#31c48d','#ffb400','#9b6bff','#ff8a3d','#ff4fc3','#19c2c2'];
 const PAL=FCOL.concat(SKINS.map(k=>k[0]));        // 彩豆用的颜色表:8 种普通色 + 8 种蛇身主色
@@ -174,7 +179,8 @@ const NAMES=['蛇皮走位','小青龙','面条君','麻花辫','长长久久','
 
 /* ---------- 状态 ---------- */
 let state='menu', mode='endless', timeLeft=0, clock=0;
-let snakes=[], foods=[], items=[], itemT=0, natural=0, parts=[], player=null, skinPick=0, headPick=0;
+let snakes=[], foods=[], items=[], itemT=0, natural=0, parts=[], player=null, skinPick=0, headPick=0, patPick=0;
+let avoidPat=-1;                                  // 本局玩家用的身体花纹,电脑蛇不用同一种
 let avoidSkin=-1;                                 // 本局玩家用的颜色(主菜单演示时为 -1)
 let deadT=0, deaths=0, bestRank=99, boardT=0, feed=[], feedDirty=false, camBot=null;
 const dbg={wall:0,body:0,head:0};
@@ -235,6 +241,7 @@ function resetBot(s){
   for(let t=0;t<12;t++){ s.name=pick(NAMES); if(!snakes.some(o=>o!==s&&o.name===s.name)) break; }      // 尽量不重名
   for(let t=0;t<40;t++){                           // 配色 + 花纹:避开玩家的颜色和相近色,并且尽量和场上别的蛇都不一样
     s.skinI=Math.random()*SKINS.length|0; s.pat=Math.random()*PATS|0;
+    if(avoidPat>=0&&s.pat===avoidPat) s.pat=(s.pat+1+(Math.random()*(PATS-1)|0))%PATS;      // 换成另外五种之一
     if(avoidSkin>=0&&(s.skinI===avoidSkin||NEAR[avoidSkin].indexOf(s.skinI)>=0)) continue;
     if(t<30&&snakes.some(o=>o!==s&&o.alive&&o.skinI===s.skinI&&(t<15||o.pat===s.pat))) continue;
     break;
@@ -437,8 +444,8 @@ function initWorld(){
   for(let i=0;i<5;i++) addItem();
 }
 function startGame(m){
-  mode=m; avoidSkin=skinPick; initWorld();
-  player=makeSnake('你',skinPick,true,0,headPick); player.inv=3; snakes.push(player);
+  mode=m; avoidSkin=skinPick; avoidPat=patPick; initWorld();
+  player=makeSnake('你',skinPick,true,0,headPick); player.pat=patPick; player.inv=3; snakes.push(player);
   input.ta=player.a; input.joy=null; input.bboost=input.mboost=input.kboost=false;
   timeLeft=TIMED_SEC; deaths=0; bestRank=99; deadT=0; clock=0; boardT=0;
   cam.x=player.x; cam.y=player.y;
@@ -467,7 +474,7 @@ function finish(){
   showBest();
   show('hud',false); show('over',true);
 }
-function toMenu(){ state='menu'; avoidSkin=-1; player=null; snakes=snakes.filter(s=>!s.isPlayer); show('hud',false); show('over',false); show('pause',false); show('menu',true); }
+function toMenu(){ state='menu'; avoidSkin=-1; avoidPat=-1; player=null; snakes=snakes.filter(s=>!s.isPlayer); show('hud',false); show('over',false); show('pause',false); show('menu',true); }
 function showBest(){ $('best').textContent=best.len?('历史最长 '+best.len+' · 单局最多击败 '+best.kills):'还没有记录'; }
 function show(id,on){ $(id).hidden=!on; }
 
@@ -833,7 +840,21 @@ window.addEventListener('orientationchange',()=>setTimeout(resize,150));
 
 // 选蛇的配色和头
 const skinBox=$('skins'), headBox=$('heads');
-function headBtns(){ Array.prototype.forEach.call(headBox.children,(b,i)=>{ b.classList.toggle('on',i===headPick); try{ b.style.backgroundImage='url('+headSprite(i,skinPick).toDataURL()+')'; }catch(e){} }); }
+const patBox=$('pats');
+function patPreview(pat,sk){                       // 身体花纹的小样:一小段横着的蛇身
+  const c=mk(88,62), g=c.getContext('2d'), y=31, r=13, main=sk[0], light=sk[1], dark=sk[2];
+  const line=(w,col)=>{ g.strokeStyle=col; g.lineWidth=w; g.lineCap='butt'; g.beginPath(); g.moveTo(-6,y); g.lineTo(94,y); g.stroke(); };
+  const disc=(x,rr,col)=>{ g.fillStyle=col; g.beginPath(); g.arc(x,y,rr,0,6.2832); g.fill(); };
+  if(pat===5){ line(r*1.25+4,dark); line(r*1.25,main); [10,44,78].forEach(x=>{ disc(x,r+2,dark); disc(x,r,main); disc(x,r*0.34,light); }); return c; }
+  line(r*2+4,dark); line(r*2,main);
+  if(pat===0){ g.fillStyle=light; [14,46,78].forEach(x=>g.fillRect(x-6,y-r,12,r*2)); }
+  else if(pat===2){ [14,44,74].forEach(x=>disc(x,r*0.42,light)); }
+  else if(pat===3){ line(r*0.62,light); }
+  else if(pat===4){ g.fillStyle=dark; [20,72].forEach(x=>g.fillRect(x-13,y-r,26,r*2)); }
+  return c;
+}
+function patBtns(){ Array.prototype.forEach.call(patBox.children,(b,i)=>{ b.classList.toggle('on',i===patPick); try{ b.style.backgroundImage='url('+patPreview(i,SKINS[skinPick]).toDataURL()+')'; }catch(e){} }); }
+function headBtns(){ patBtns(); Array.prototype.forEach.call(headBox.children,(b,i)=>{ b.classList.toggle('on',i===headPick); try{ b.style.backgroundImage='url('+headSprite(i,skinPick).toDataURL()+')'; }catch(e){} }); }
 SKINS.slice(0,PLAYER_SKINS).forEach((c,i)=>{
   const b=document.createElement('button');
   b.className='sk'+(i===0?' on':''); b.setAttribute('aria-label','配色 '+(i+1));
@@ -847,6 +868,13 @@ HEAD_NAMES.forEach((nm,i)=>{
   b.addEventListener('click',()=>{ headPick=i; try{ localStorage.setItem('snake-arena-head',String(i)); }catch(e){} headBtns(); });
   headBox.appendChild(b);
 });
+PAT_NAMES.forEach((nm,i)=>{
+  const b=document.createElement('button');
+  b.className='pt'; b.setAttribute('aria-label','身体:'+nm);
+  b.addEventListener('click',()=>{ patPick=i; try{ localStorage.setItem('snake-arena-pat',String(i)); }catch(e){} patBtns(); });
+  patBox.appendChild(b);
+});
+try{ const k=parseInt(localStorage.getItem('snake-arena-pat'),10); if(k>=0&&k<PATS) patPick=k; }catch(e){}
 try{ const k=parseInt(localStorage.getItem('snake-arena-head'),10); if(k>=0&&k<HEAD_NAMES.length) headPick=k; }catch(e){}
 try{ const k=parseInt(localStorage.getItem('snake-arena-skin'),10); if(k>=0&&k<PLAYER_SKINS){ skinPick=k; Array.prototype.forEach.call(skinBox.children,(x,i)=>x.classList.toggle('on',i===k)); } }catch(e){}
 
@@ -895,7 +923,7 @@ try{
 }catch(e){}
 
 // 调试入口:自动化测试用
-window.__snake={headSprite:headSprite,sprItem:sprItem,tick:tick,render:render,start:startGame,resize:resize,input:input,
+window.__snake={setLook:(k,h,pt)=>{ skinPick=k; headPick=h; patPick=pt; },headSprite:headSprite,sprItem:sprItem,tick:tick,render:render,start:startGame,resize:resize,input:input,
   peek:()=>({dbg:dbg,items:items,quality:quality,state:state,mode:mode,timeLeft:timeLeft,snakes:snakes,foods:foods,player:player,natural:natural,deaths:deaths,cam:cam})};
 })();
 </script>
