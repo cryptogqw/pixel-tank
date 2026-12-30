@@ -125,7 +125,7 @@ button{font-family:inherit;touch-action:manipulation}
     <div class="lab">身体</div>
     <div class="skins" id="pats"></div>
     <button class="btn" id="bEndless">无尽模式<small>被击败就结束,看能长到多长</small></button>
-    <button class="btn b2" id="bTimed">限时模式<small>三分钟,可以复活,比最后排名</small></button>
+    <button class="btn b2" id="bTimed">限时模式<small>三分钟,被击败可以复活,比最后排名</small></button>
     <p class="sub" id="best">还没有记录</p>
   </div>
 </div>
@@ -141,6 +141,19 @@ button{font-family:inherit;touch-action:manipulation}
     <p class="sub" id="oBest"></p>
     <button class="btn" id="bAgain">再来一局</button>
     <button class="btn b3" id="bHome">回到主菜单</button>
+  </div>
+</div>
+<div class="ov" id="revive" hidden>
+  <div class="card">
+    <h2>被击败了</h2>
+    <p class="sub" id="rSub"></p>
+    <div class="res">
+      <div class="chip"><span>长度</span><b id="rLen">0</b></div>
+      <div class="chip"><span>击败</span><b id="rKill">0</b></div>
+      <div class="chip"><span>被击败</span><b id="rDead">0</b></div>
+    </div>
+    <button class="btn" id="bRevive">复活继续</button>
+    <button class="btn b3" id="bRHome">回到主菜单(可以换一条蛇)</button>
   </div>
 </div>
 <div class="ov" id="pause" hidden>
@@ -465,14 +478,29 @@ function startGame(m){
   timeLeft=TIMED_SEC; deaths=0; bestRank=99; deadT=0; clock=0; boardT=0;
   cam.x=player.x; cam.y=player.y;
   state='play';
-  show('menu',false); show('over',false); show('pause',false); show('hud',true);
+  show('menu',false); show('over',false); show('pause',false); show('revive',false); show('hud',true);
   $('timeBox').hidden=mode!=='timed';
   audio(); sfx('start');
 }
 function playerDied(){
   if(state!=='play') return;
   sfx('die');
-  if(mode==='timed'){ deaths++; deadT=2; } else deadT=1.1;
+  if(mode==='timed') deaths++;
+  deadT=1.1;                                       // 留一秒看清是怎么输的,再弹出菜单
+}
+function askRevive(){                              // 限时模式被击败:弹出菜单,选复活继续还是回主菜单;这期间倒计时暂停
+  state='dead';
+  const t=Math.ceil(timeLeft);
+  $('rSub').textContent='限时模式 · 还剩 '+(t/60|0)+':'+('0'+t%60).slice(-2)+',倒计时已暂停';
+  $('rLen').textContent=10+player.score; $('rKill').textContent=player.kills; $('rDead').textContent=deaths;
+  input.joy=null; input.bboost=input.mboost=input.kboost=false; boostEl.classList.remove('on');
+  show('revive',true);
+}
+function revive(){
+  if(state!=='dead') return;
+  player.score=0; player.alive=true; player.inv=3; player.boost=false; place(player);
+  input.ta=player.a; cam.x=player.x; cam.y=player.y; boardT=0;
+  show('revive',false); state='play';
 }
 function rankOf(s){ let r=1; for(let i=0;i<snakes.length;i++){ const o=snakes[i]; if(o!==s&&o.alive&&o.score>s.score) r++; } return r; }
 function finish(){
@@ -489,7 +517,7 @@ function finish(){
   showBest();
   show('hud',false); show('over',true);
 }
-function toMenu(){ state='menu'; avoidSkin=-1; avoidPat=-1; player=null; snakes=snakes.filter(s=>!s.isPlayer); show('hud',false); show('over',false); show('pause',false); show('menu',true); }
+function toMenu(){ state='menu'; avoidSkin=-1; avoidPat=-1; player=null; snakes=snakes.filter(s=>!s.isPlayer); show('hud',false); show('over',false); show('pause',false); show('revive',false); show('menu',true); }
 function showBest(){ $('best').textContent=best.len?('历史最长 '+best.len+' · 单局最多击败 '+best.kills):'还没有记录'; }
 function show(id,on){ $(id).hidden=!on; }
 
@@ -512,8 +540,8 @@ function tick(dt){
     if(!player.alive){
       deadT-=dt;
       if(deadT<=0){
-        if(mode==='timed'){ player.score=0; player.alive=true; player.inv=3; player.boost=false; place(player); input.ta=player.a; cam.x=player.x; cam.y=player.y; }
-        else { finish(); return; }
+        if(mode==='timed') askRevive(); else finish();
+        return;
       }
     }
   }
@@ -798,7 +826,7 @@ function render(){
   }
   // 屏幕坐标:小地图、生效中的道具、摇杆
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  if(state==='play'||state==='paused'){
+  if(state==='play'||state==='paused'||state==='dead'){
     const ms=84, mx=padL, my=padT+54;
     ctx.fillStyle='rgba(255,255,255,.86)'; ctx.fillRect(mx,my,ms,ms);
     ctx.strokeStyle='rgba(31,42,68,.35)'; ctx.lineWidth=1.5; ctx.strokeRect(mx,my,ms,ms);
@@ -823,10 +851,6 @@ function render(){
       ctx.fillStyle='rgba(31,42,68,.12)'; ctx.beginPath(); ctx.arc(j.ox,j.oy,54,0,6.2832); ctx.fill();
       ctx.strokeStyle='rgba(31,42,68,.3)'; ctx.lineWidth=2; ctx.stroke();
       ctx.fillStyle='rgba(31,42,68,.55)'; ctx.beginPath(); ctx.arc(j.ox+dx,j.oy+dy,22,0,6.2832); ctx.fill();
-    }
-    if(player&&!player.alive&&mode==='timed'){
-      ctx.fillStyle='rgba(31,42,68,.78)'; ctx.font='800 20px '+FONT; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText('马上复活 '+Math.max(1,Math.ceil(deadT)),sw/2,sh/2);
     }
   }
 }
@@ -872,6 +896,8 @@ $('bResume').addEventListener('click',()=>pause(false));
 $('bQuit').addEventListener('click',toMenu);
 $('bQ').addEventListener('click',()=>{ qMode=(qMode+1)%3; try{ localStorage.setItem('snake-arena-q',String(qMode)); }catch(e){} applyQ(); });
 $('bHome').addEventListener('click',toMenu);
+$('bRevive').addEventListener('click',revive);
+$('bRHome').addEventListener('click',toMenu);
 $('bAgain').addEventListener('click',()=>startGame(mode));
 $('bEndless').addEventListener('click',()=>startGame('endless'));
 $('bTimed').addEventListener('click',()=>startGame('timed'));
@@ -984,7 +1010,7 @@ try{
 }catch(e){}
 
 // 调试入口:自动化测试用
-window.__snake={setLook:(k,h,pt)=>{ skinPick=k; headPick=h; patPick=pt; },setSpecial:i=>{ specialPick=i; },headSprite:headSprite,sprItem:sprItem,tick:tick,render:render,start:startGame,resize:resize,input:input,
+window.__snake={revive:revive,setLook:(k,h,pt)=>{ skinPick=k; headPick=h; patPick=pt; },setSpecial:i=>{ specialPick=i; },headSprite:headSprite,sprItem:sprItem,tick:tick,render:render,start:startGame,resize:resize,input:input,
   peek:()=>({dbg:dbg,items:items,quality:quality,state:state,mode:mode,timeLeft:timeLeft,snakes:snakes,foods:foods,player:player,natural:natural,deaths:deaths,cam:cam})};
 })();
 </script>
