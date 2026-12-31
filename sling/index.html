@@ -150,6 +150,7 @@ const WW=1500, G=620, VH=700;                      // 场景宽度、地面的�
 const SL={x:250,y:G-118};                          // 弹弓皮兜的位置
 const MAXP=115, KV=0.17, GRAVITY=0.001*(1000/60)*(1000/60);      // 最大拉距、拉距换算成速度的系数、每步的重力加速度
 const AIR=0.004, DMG=0.1, STEP=1000/60;
+const FOE_HIT=2.2, FOE_FALL=4.4;                  // 小猪小鸡被小鸟碰到 / 摔落、被砸时,相对速度超过这个值就直接出局(4.4 约等于从 35 像素高处落下)
 const FONT='"PingFang SC","HarmonyOS Sans SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif';
 // 积木材料:密度、耐久、摩擦、分数、颜色
 const MAT={
@@ -173,17 +174,17 @@ const LEVELS=[
   {birds:"ddb",cx:1050,par:2,items:[["w",950,0,24,150],["w",1040,0,22,80],["w",1140,0,22,80],["w",1090,80,150,22],["pig",1090,0],["w",1060,102,22,60],["w",1120,102,22,60],["w",1090,162,110,22],["hen",1090,102],["hen",1090,184]]},
   {birds:"ssb",cx:1080,par:2,items:[["i",860,0,44,44],["hen",860,44],["i",980,0,44,88],["hen",980,88],["i",1100,0,44,132],["hen",1100,132],["w",1220,0,22,80],["w",1300,0,22,80],["w",1260,80,130,22],["pig",1260,0]]},
   {birds:"kbb",cx:1075,par:2,items:[["s",1000,0,30,100],["s",1150,0,30,100],["s",1075,100,210,26],["pig",1045,0],["pig",1105,0],["w",1040,126,22,60],["w",1110,126,22,60],["w",1075,186,120,22],["hen",1075,126]]},
-  {birds:"bdkb",cx:1080,par:3,items:[["w",940,0,22,110],["hen",1000,0],["s",1060,0,40,40],["s",1180,0,40,40],["w",1120,40,190,22],["i",1070,62,22,80],["i",1170,62,22,80],["w",1120,142,150,22],["pig",1120,62],["w",1085,164,22,70],["w",1155,164,22,70],["i",1120,234,120,20],["hen",1120,164],["hen",1120,254]]},
+  {birds:"bdkb",cx:1080,par:2,items:[["w",940,0,22,110],["hen",1000,0],["s",1060,0,40,40],["s",1180,0,40,40],["w",1120,40,190,22],["i",1070,62,22,80],["i",1170,62,22,80],["w",1120,142,150,22],["pig",1120,62],["w",1085,164,22,70],["w",1155,164,22,70],["i",1120,234,120,20],["hen",1120,164],["hen",1120,254]]},
   {birds:"sdkb",cx:1050,par:3,items:[["s",850,0,26,90],["s",950,0,26,90],["w",900,90,150,22],["pig",900,0],["hen",900,112],["i",1050,0,44,60],["hen",1050,60],["w",1150,0,22,90],["w",1250,0,22,90],["s",1200,90,150,24],["pig",1200,0],["i",1170,114,22,70],["i",1230,114,22,70],["i",1200,184,110,20],["pig",1200,114]]},
-  {birds:"bsdkk",cx:1050,par:4,items:[["s",900,0,30,120],["w",1000,0,22,120],["w",1100,0,22,120],["s",1200,0,30,120],["w",950,120,140,22],["w",1150,120,140,22],["pig",950,0],["pig",1050,0],["pig",1150,0],["i",920,142,22,70],["i",990,142,22,70],["i",1110,142,22,70],["i",1180,142,22,70],["w",955,212,120,22],["w",1145,212,120,22],["hen",955,142],["hen",1145,142],["s",1050,234,300,24],["pig",1050,258]]}
+  {birds:"bsdkk",cx:1050,par:3,items:[["s",900,0,30,120],["w",1000,0,22,120],["w",1100,0,22,120],["s",1200,0,30,120],["w",950,120,140,22],["w",1150,120,140,22],["pig",950,0],["pig",1050,0],["pig",1150,0],["i",920,142,22,70],["i",990,142,22,70],["i",1110,142,22,70],["i",1180,142,22,70],["w",955,212,120,22],["w",1145,212,120,22],["hen",955,142],["hen",1145,142],["s",1050,234,300,24],["pig",1050,258]]}
 ];
 
 /* ---------- 语言:0 英文(默认) 1 中文 ---------- */
 const I18N={
   title:['Sling Birds','弹弓小鸟'], by:['Made by 暴走恭亲王','制作者:暴走恭亲王'], h1:['Sling <em>Birds</em>','弹弓<em>小鸟</em>'],
   how:['How to play','怎么玩'],
-  hint:['Drag the bird on the slingshot backwards, aim with the dotted line, and let go. Knock out every pig and chicken to clear the level. Wood, ice and stone blocks break when hit hard enough. Three kinds of birds have a trick: tap the screen while they fly. Orange dashes forward, purple splits into three, and the navy owl explodes. Use fewer birds to earn more stars.',
-        '按住弹弓上的小鸟向后拖,看着虚线瞄准,松手发射。把所有小猪和小鸡都打掉就过关。木头、冰块、石头积木被砸得够重就会碎。有三种小鸟会绝招,飞行中点一下屏幕:橙色的向前冲刺,紫色的分成三只,深蓝色的猫头鹰会爆炸。用的小鸟越少,星星越多。'],
+  hint:['Drag the bird on the slingshot backwards, aim with the dotted line, and let go. Knock out every pig and chicken to clear the level. They are fragile: one hit from a bird, a fall, or a falling block is enough. Wood, ice and stone blocks break when hit hard enough. Three kinds of birds have a trick: tap the screen while they fly. Orange dashes forward, purple splits into three, and the navy owl explodes. Use fewer birds to earn more stars.',
+        '按住弹弓上的小鸟向后拖,看着虚线瞄准,松手发射。把所有小猪和小鸡都打掉就过关。它们很脆:被小鸟撞一下、从高处摔下来、或者被掉下来的积木砸到,都会直接出局。木头、冰块、石头积木被砸得够重就会碎。有三种小鸟会绝招,飞行中点一下屏幕:橙色的向前冲刺,紫色的分成三只,深蓝色的猫头鹰会爆炸。用的小鸟越少,星星越多。'],
   pick:['Pick a level','选择关卡'], total:['Stars: {0} / {1}','星星:{0} / {1}'],
   level:['Level','关卡'], score:['Score','分数'], best:['Best','最高'],
   next:['Next level','下一关'], again:['Play again','再玩一次'], levels:['Levels','选关'],
@@ -313,6 +314,8 @@ function hurt(x,other,E,v){
     return;
   }
   let d=E; if(other.g.kind==='bird') d*=other.g.pow;
+  // 小猪和小鸡很脆:被小鸟撞到,或者摔下来、被积木砸到(相对速度够快)就直接打掉;轻轻的磕碰才按血量慢慢扣
+  if((g.kind==='pig'||g.kind==='hen')&&(other.g.kind==='bird'?v>=FOE_HIT:v>=FOE_FALL)) d=g.hp+1;
   g.hp-=d;
   if(g.hp<=0) destroy(x,other);
   else if(tick-lastHit>3){ lastHit=tick; sfx(g.kind==='block'?g.mat:g.kind,Math.min(1,v/14)); }
