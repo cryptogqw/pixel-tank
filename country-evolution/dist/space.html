@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#161e50">
+<title>星际旗手队 · Flag Cadets</title>
+<link rel="icon" href="flags/EARTH.png">
+<link rel="apple-touch-icon" href="flags/EARTH.png">
+<link rel="stylesheet" href="game.css">
+<script defer src="atlas.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="armor" x2=".1" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#e4f4ff"/><stop offset="1" stop-color="#83b6dd"/></linearGradient>
+  <linearGradient id="visor" x1="0" x2=".32" y2="1"><stop stop-color="#215392"/><stop offset=".56" stop-color="#11295a"/><stop offset="1" stop-color="#174576"/></linearGradient>
+  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff9ad"/><stop offset=".4" stop-color="#ffde4f"/><stop offset="1" stop-color="#ee8421"/></linearGradient>
+  <linearGradient id="rock" x1=".2" x2=".65" y2="1"><stop stop-color="#ffb265"/><stop offset=".35" stop-color="#ff7356"/><stop offset="1" stop-color="#ce3265"/></linearGradient>
+  <linearGradient id="fire" x2="0" y2="1"><stop stop-color="#ff5acc" stop-opacity="0"/><stop offset=".6" stop-color="#ff7138"/><stop offset="1" stop-color="#ffea5b"/></linearGradient>
+  <symbol id="cadet" viewBox="0 0 140 124">
+    <g stroke="#142d55" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="9" y="62" width="26" height="35" rx="8" fill="url(#armor)"/>
+      <path fill="#395889" d="M28 89l45 1-3 17H28z"/>
+      <path fill="url(#armor)" d="M25 99h18l1 14H19q-3-11 6-14zm30 0h17q10 1 8 14H54z"/>
+      <path d="M21 110h22m13 0h23" fill="none" stroke-width="4"/>
+      <path d="M28 65Q17 75 24 96q19 6 47 0 4-12-3-31Z" fill="url(#armor)"/>
+      <path d="M27 86h42v9H27z" fill="currentColor"/>
+      <rect x="44" y="85" width="12" height="12" rx="2" fill="url(#gold)"/>
+      <path d="M30 66q-18 3-19 16c-1 11 10 10 15 7l8-9M63 67l14 2 4 13-15 4" fill="currentColor"/>
+      <path d="M71 12V114" stroke-width="7"/><path d="M71 12V113" stroke="#ffc440" stroke-width="3"/>
+      <circle cx="71" cy="10" r="5.5" fill="url(#gold)"/>
+      <path d="M14 82q-6 1-4 9 4 9 15 5 6-5 2-12-2-6-9-2Z" fill="url(#armor)"/>
+      <path d="M66 70q-6 6-1 14 8 5 14-1 5-6-1-12-2-4-12-1Z" fill="url(#armor)"/>
+      <path fill="url(#armor)" d="M7 55Q6 20 39 18q30-2 34 27 3 30-32 30T7 55Z"/>
+      <rect x="4" y="43" width="14" height="20" rx="6" fill="currentColor"/>
+      <path d="M16 46q2-13 27-12t26 15q3 19-24 20-29 0-29-23Z" fill="url(#visor)"/>
+      <path d="M19 48q5-7 26-7l-22 9z" fill="#4d9bec" stroke="none"/>
+      <path d="M8 42q-2-25 27-28 29-4 35 24l-31-3Z" fill="currentColor"/>
+      <path d="M17 31q1-7 13-10" fill="none" stroke="#fff" stroke-opacity=".63" stroke-width="4.5"/>
+      <path d="M34 15q5 7 4 19h14q0-14-8-20Z" fill="#fff" stroke="none" opacity=".78"/>
+      <path d="M9 42q28-12 61-5l3 5q-26-3-60 5Z" fill="currentColor"/>
+      <path d="m44 22 2.5 4.7 5 .8-3.8 3.7.8 5.2-4.5-2.5-4.5 2.5.8-5.2-3.8-3.7 5-.8Z" stroke-width="1.8" fill="url(#gold)"/>
+      <g stroke="none" fill="#69fff9"><rect x="31" y="47" width="6" height="12" rx="3"/><rect x="53" y="47" width="6" height="12" rx="3"/></g>
+      <path d="M42 57q3 4 6 0" stroke="#80fff7" stroke-width="2.2" fill="none"/>
+    </g>
+  </symbol>
+  <symbol id="foe" viewBox="0 0 140 165">
+    <path d="M17 119Q9 100 3 50L33 75Q15 47 36 11l19 42Q91 28 80 0q28 24 21 64l28-39-11 49 21-11q-1 45-21 67Z" fill="url(#fire)"/>
+    <path d="M23 106l-9-34 31 15Q34 61 50 30q1 26 29 40l15-28 3 45 26-23-8 47Z" fill="#ffe269"/>
+    <g stroke="#59194c" stroke-linejoin="round" stroke-width="5">
+      <path d="M10 100 27 65l46-12 36 11 19 31-5 35-27 23-47 3-29-20Z" fill="url(#rock)"/>
+      <path d="m13 97 16-29 40-11-8 15-24 5-6 17Z" stroke="none" fill="#ffe292"/>
+      <path d="M21 119l20 15 19 12 30-4 31-23-2 11-24 20-44 2-26-17Z" fill="#a72d60" opacity=".68" stroke="none"/>
+      <path d="m91 60-12 15 16 7-6 10M22 121l12-3 7 6" fill="none" stroke="#8e3453" stroke-width="4"/>
+      <path d="M34 93q16 4 32 12-23 24-32-12zm70 0q-14 4-31 12 23 24 31-12Z" fill="#fff9c5" stroke-width="4"/>
+      <path d="M49 125q20-11 39 1-17 11-39-1Z" fill="#491d46" stroke-width="3"/>
+    </g>
+    <path d="m55 123 3 6 4-7m12 0 4 7 4-6" fill="#fff7cf"/>
+  </symbol>
+</defs></svg>
+<main id="app">
+<div class="stars" id="stars" aria-hidden="true"></div>
+<header>
+  <strong class="logo"><svg viewBox="0 0 38 42" aria-hidden="true"><path d="M5 5v33" stroke="#95eaff" stroke-width="5" stroke-linecap="round"/><path d="M5 5q9-5 17 0 6 4 13-1v20q-7 4-15 0T5 24Z" fill="url(#gold)" stroke="#fff5aa" stroke-width="1.4"/><path d="m18 7 2 5 6 2-6 1-3 5-1-6-5-3 6 .2Z" fill="white"/></svg>星际旗手队</strong>
+  <nav>
+    <button id="audio" aria-label="开关音效"></button>
+    <button id="collection"><svg viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14"/></svg>图鉴</button>
+    <button id="menu" aria-label="航线和玩法"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+  </nav>
+</header>
+<section id="trip" aria-label="本关合并路线"></section>
+<section class="space">
+  <div class="planet" aria-hidden="true"></div><div class="littleplanet" aria-hidden="true"></div>
+  <svg class="ridges" preserveAspectRatio="none" viewBox="0 0 460 165" aria-hidden="true">
+   <path d="M0 100 41 39l32 36 23-18 56 45 57-17 23 13 46-23 35 4 42-48 46 23 27-42 32 48V165H0Z" fill="#7972e2"/>
+   <path d="m5 94 36-55-1 25-17 32 16-5 2 20-41 9ZM296 96l59-65-6 26-14 6-10 18 30-2-9 17Zm104-38 28-46-4 20-13 24Z" fill="#b3baff"/>
+   <path d="m0 58 73 64 40-25 47 20 46-7 48 19 66-30 48 7 40-47 20 10 32-38v134H0Z" fill="#3a4fb2"/>
+   <path d="m0 57 41 70 48-10L48 93Zm353 65 56-63-9 43 60-70v88Z" fill="#273f9d"/>
+   <path d="m0 121 65 9 82 2 60-6 115 6 59-10 79-16v59H0Z" fill="#253570"/>
+   <g fill="#75faff"><path d="M9 115h10v5H9zm27 9h8v4h-8zm385-8h8v4h-8zm15-4h10v5h-10z"/></g>
+  </svg>
+  <div id="foes"></div>
+  <div id="reveal" aria-live="polite"></div>
+</section>
+<section class="deck">
+ <div id="lanes"></div>
+ <div id="pad" aria-label="三路阵地，拖动或点两格"></div>
+</section>
+<section class="tools">
+ <div class="line"><button id="undo" aria-label="撤回一步"><svg viewBox="0 0 24 24"><path d="M8 5 3 10l5 5m-5-5h11a6 6 0 0 1 0 12" transform="translate(0 -2)"/></svg></button><div id="tip" role="status"></div><button id="tipbtn" aria-label="提示下一步"><svg viewBox="0 0 24 24"><path d="M9 17h6c0-4 4-4.5 4-9a7 7 0 0 0-14 0c0 4.5 4 5 4 9ZM10 21h4"/></svg></button></div>
+ <div class="keys"><button class="key recruit" id="recruit"></button><button class="key split" id="split"><svg viewBox="0 0 28 25"><circle cx="6" cy="6" r="4"/><circle cx="22" cy="6" r="4"/><path d="M6 12v3h16v-3M14 15v8"/></svg>分队</button><button class="key attack" id="attack"><svg viewBox="0 0 26 24"><path d="m13 3 3.2 6 7 .9-5 5 1.3 7-6.5-3.4L6.5 22l1.3-7-5-5 7-.9Z" fill="#fff"/></svg>出击</button></div>
+</section>
+<div id="fx" aria-hidden="true"></div>
+</main>
+<dialog id="sheet" aria-label="任务面板"></dialog>
+</body></html>

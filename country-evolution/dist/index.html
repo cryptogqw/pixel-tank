@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#36391c">
+<title>Country Evolution</title>
+<link rel="icon" href="flags/EARTH.png">
+<link rel="stylesheet" href="arena.css?v=10">
+<script defer src="atlas.js?v=10"></script>
+<script defer src="knights.js?v=10"></script>
+<script defer src="names.js?v=10"></script>
+<script defer src="outlines.js?v=10"></script>
+<script defer src="field-rules.js?v=10"></script>
+<script defer src="sound.js?v=10"></script>
+<script defer src="guide.js?v=11"></script>
+<script defer src="welcome.js?v=10"></script>
+<script defer src="arena.js?v=10"></script>
+<script defer src="treasure.js?v=10"></script>
+</head>
+<body>
+<main id="stage" class="intro">
+<section id="welcome" aria-labelledby="gameName">
+<div id="valley" aria-hidden="true"></div>
+<div class="mast">
+<h1 id="gameName" aria-label="Country Evolution">Country Evolution</h1>
+<div class="byline"><span>Designer： <b>ZIXIA</b></span></div>
+</div>
+<div id="vanguard" aria-hidden="true"></div>
+<form id="profile" autocomplete="off">
+<div class="langGroup" role="group" aria-labelledby="langCaption">
+<span class="caption" id="langCaption">Language</span>
+<div class="langOptions">
+<button id="startEn" lang="en" type="button">English</button>
+<button id="startZh" lang="zh-CN" type="button">中文</button>
+</div>
+</div>
+<div class="nameGroup">
+<label class="caption" id="nameCaption" for="playerName">Username</label>
+<div class="nameSlot">
+<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7" r="5"/><path d="M2 20Q2 14 12 14T22 20Q22 22 20 22H4Q2 22 2 20Z"/></svg>
+<input id="playerName" value="XIAXIA" type="text" maxlength="16" autocomplete="off" autocapitalize="words" enterkeyhint="done" spellcheck="false" placeholder="Enter your name" dir="auto">
+</div>
+</div>
+<div class="colorGroup" role="group" aria-labelledby="colorCaption">
+<div class="colorLine"><span class="caption" id="colorCaption">Team color</span><output id="chosen" aria-live="polite"></output></div>
+<div id="colors"></div>
+</div>
+<button id="playGame" type="submit"><span id="playText">Play</span><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M3 3Q3 1 5 2L18 10Q19 11 18 12L5 20Q3 21 3 19Z" fill="#fffbc8" stroke="#0a552c" stroke-width="1.7" stroke-linejoin="round"/></svg></button>
+</form>
+</section>
+<header>
+<button id="book" class="gold box" aria-label="Flag atlas"></button>
+<button id="options" class="sky box" aria-label="Settings"></button>
+<button id="mode"></button>
+<button id="purse"></button>
+</header>
+<div id="bossSky" hidden aria-hidden="true"></div>
+<div id="bossTitle" hidden></div>
+<div id="field">
+<div id="grid"></div>
+<div id="troops"></div>
+<div id="effects"></div>
+</div>
+<button id="treasure" hidden></button>
+<div id="middle"><button id="battle" class="red"></button></div>
+<div id="store"></div>
+<div id="guideNote" aria-live="polite"></div>
+<div id="combat" hidden></div>
+<div id="notice" role="status"></div>
+<dialog id="sheet"></dialog>
+</main>
+</body></html>
