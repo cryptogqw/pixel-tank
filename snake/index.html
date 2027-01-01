@@ -93,8 +93,22 @@ button{font-family:inherit;touch-action:manipulation}
 .sub{margin:0;font-size:12px;color:var(--mute);letter-spacing:.04em}
 .hint{margin:0;font-size:13px;line-height:1.55;color:var(--mute);text-align:left}
 .how{border:0;background:none;align-self:center;padding:0 6px;font-size:13px;font-weight:700;color:#1487c4;text-decoration:underline;cursor:pointer}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.modes .btn{padding:11px 4px 12px;font-size:16px}
+.modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.modes .btn{padding:11px 2px 12px;font-size:15px}
+.modes .btn small{font-size:10.5px}
+.btn.b4{background:#9b6bff;box-shadow:0 5px 0 #6a41c9}
+.ban{opacity:.22;pointer-events:none}
+#menu.p2step .p1only{display:none}
+#menu:not(.p2step) .p2only{display:none}
+.duo2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dcol{display:flex;flex-direction:column;gap:6px;background:#f1f5fa;border-radius:16px;padding:8px}
+.dcol>b{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcol .chip{background:#fff;box-shadow:none;padding:5px 8px}
+.dcol.win{box-shadow:0 0 0 3px var(--gold);background:#fff8e0}
+/* 双人模式:左右(竖屏时上下)分屏。原来的信息栏、排行榜、加速键换成画在每个半屏里的版本 */
+#hud.duo #stats,#hud.duo #board,#hud.duo #feed,#hud.duo #boost{display:none}
+#hud.duo #topBtns{flex-direction:row;gap:84px;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%)}
+@media (orientation:portrait){ #hud.duo #topBtns{top:50%;transform:translate(-50%,-50%)} }
 .card>*{flex:none}
 @media (max-height:720px){
   .card{gap:8px;padding:14px 18px 14px;border-radius:22px}
@@ -128,14 +142,16 @@ button{font-family:inherit;touch-action:manipulation}
 </style>
 <div class="ov" id="menu">
   <div class="card">
-    <div class="langs" role="group" aria-label="Language / 语言">
+    <div class="langs p1only" role="group" aria-label="Language / 语言">
       <button class="lg" id="lgEn">English</button>
       <button class="lg" id="lgZh">中文</button>
     </div>
-    <p class="sub" data-i="by">Made by 暴走恭亲王</p>
-    <h1 data-i="h1">Snake <em>Arena</em></h1>
-    <button class="how" id="bHow" data-i="how" aria-expanded="false">How to play</button>
-    <p class="hint" id="hint" data-i="hint" hidden></p>
+    <p class="sub p1only" data-i="by">Made by 暴走恭亲王</p>
+    <h1 class="p1only" data-i="h1">Snake <em>Arena</em></h1>
+    <button class="how p1only" id="bHow" data-i="how" aria-expanded="false">How to play</button>
+    <p class="hint p1only" id="hint" data-i="hint" hidden></p>
+    <h2 class="p2only" data-i="p2Title">Player 2: pick your snake</h2>
+    <p class="sub p2only" data-i="p2Sub">Player 1 is ready. Greyed-out choices are taken by Player 1.</p>
     <div class="lab" data-i="lSpecial">Special snakes</div>
     <div class="skins" id="specials"></div>
     <div class="lab" id="labNormal" data-i="lColor">Or build your own: color</div>
@@ -144,18 +160,25 @@ button{font-family:inherit;touch-action:manipulation}
     <div class="skins" id="heads"></div>
     <div class="lab" data-i="lBody">Body</div>
     <div class="skins" id="pats"></div>
-    <div class="modes">
+    <div class="modes p1only">
       <button class="btn" id="bEndless" data-i="mEndless">Endless<small>Until knocked out</small></button>
-      <button class="btn b2" id="bTimed" data-i="mTimed">Timed<small>3 min, with revives</small></button>
+      <button class="btn b2" id="bTimed" data-i="mTimed">Timed<small>3 min, revives</small></button>
+      <button class="btn b4" id="bDuo" data-i="mDuo">2 Players<small>Split screen</small></button>
     </div>
-    <p class="sub" id="best"></p>
+    <button class="btn b4 p2only" id="bP2Go" data-i="p2Go">Start match</button>
+    <button class="btn b3 p2only" id="bP2Back" data-i="p2Back">Back</button>
+    <p class="sub p1only" id="best"></p>
   </div>
 </div>
 <div class="ov" id="over" hidden>
   <div class="card">
     <h2 id="oTitle"></h2>
     <p class="sub" id="oSub"></p>
-    <div class="res">
+    <div class="duo2" id="duoRes" hidden>
+      <div class="dcol" id="dc0"><b id="dn0"></b><div class="chip"><span data-i="len">Length</span><b id="dl0">0</b></div><div class="chip"><span data-i="kos">KOs</span><b id="dk0">0</b></div><div class="chip"><span data-i="kod">Knocked out</span><b id="dd0">0</b></div></div>
+      <div class="dcol" id="dc1"><b id="dn1"></b><div class="chip"><span data-i="len">Length</span><b id="dl1">0</b></div><div class="chip"><span data-i="kos">KOs</span><b id="dk1">0</b></div><div class="chip"><span data-i="kod">Knocked out</span><b id="dd1">0</b></div></div>
+    </div>
+    <div class="res" id="oRes">
       <div class="chip"><span data-i="len">Length</span><b id="oLen">0</b></div>
       <div class="chip"><span data-i="kos">KOs</span><b id="oKill">0</b></div>
       <div class="chip"><span id="oRankLab"></span><b id="oRank">-</b></div>
@@ -235,12 +258,17 @@ const I18N={
   title:['Snake Arena','彩蛇竞技场'],
   by:['Made by 暴走恭亲王','制作者:暴走恭亲王'],
   h1:['Snake <em>Arena</em>','彩蛇<em>竞技场</em>'],
-  hint:["Drag anywhere to steer and eat beans to grow. When another snake's head hits your body, it is knocked out and turns into beans. Keep your own head away from other snakes and the wall. Hold BOOST to sprint, which costs length. Big beans are worth more, and there are four power-ups on the ground.",
-        '拖动屏幕控制方向,吃彩豆变长。别的蛇的头撞上你的身体就会被击败,变成一路彩豆;你自己的头别撞到别人和围墙。按住"加速"冲刺,但会消耗长度。大彩豆分数更高,地上还有四种道具。'],
+  hint:["Drag anywhere to steer and eat beans to grow. When another snake's head hits your body, it is knocked out and turns into beans. Keep your own head away from other snakes and the wall. Hold BOOST to sprint, which costs length. Big beans are worth more, and there are four power-ups on the ground. In 2 Players the screen is split in two: each player drags inside their own half and has their own BOOST button.",
+        '拖动屏幕控制方向,吃彩豆变长。别的蛇的头撞上你的身体就会被击败,变成一路彩豆;你自己的头别撞到别人和围墙。按住"加速"冲刺,但会消耗长度。大彩豆分数更高,地上还有四种道具。双人对战时屏幕分成两半,每人在自己那半边拖动,各有一个加速键。'],
   lSpecial:['Special snakes','特别的蛇'], lColor:['Or build your own: color','或者自己搭配:颜色'], lHead:['Head','头'], lBody:['Body','身体'],
   how:['How to play','怎么玩'],
   mEndless:['Endless<small>Until knocked out</small>','无尽模式<small>被击败就结束</small>'],
-  mTimed:['Timed<small>3 min, with revives</small>','限时模式<small>三分钟,可复活</small>'],
+  mTimed:['Timed<small>3 min, revives</small>','限时模式<small>三分钟,可复活</small>'],
+  mDuo:['2 Players<small>Split screen</small>','双人对战<small>分屏,三分钟</small>'],
+  p2Title:['Player 2: pick your snake','玩家 2:选一条蛇'], p2Sub:['Player 1 is ready. Greyed-out choices are taken by Player 1.','玩家 1 已选好。变灰的是玩家 1 用掉的。'],
+  p2Go:['Start match','开始对战'], p2Back:['Back','返回'], p1:['P1','玩家1'], p2:['P2','玩家2'],
+  backIn:['Back in {0}','{0} 秒后复活'], dragHere:['Drag here to steer','在这半边拖动来转向'],
+  duoWin:['{0} wins!','{0} 赢了!'], duoDraw:["It's a draw!",'平局!'], duoSub:['2 players · the longer snake at the end wins','双人对战 · 结束时更长的蛇获胜'],
   len:['Length','长度'], kos:['KOs','击败'], time:['Time','剩余'], kod:['Knocked out','被击败'], boost:['BOOST','加速'],
   again:['Play again','再来一局'], home:['Main menu','回到主菜单'], homeChange:['Main menu (change snake)','回到主菜单(可以换一条蛇)'],
   revive:['Revive','复活继续'], paused:['Paused','暂停'], resume:['Resume','继续游戏'],
@@ -269,7 +297,17 @@ let avoidSkin=-1;                                 // 本局玩家用的颜色(�
 let deadT=0, deaths=0, bestRank=99, boardT=0, feed=[], feedDirty=false, camBot=null;
 const dbg={wall:0,body:0,head:0};
 const cam={x:W/2,y:H/2,s:1};
-const input={ta:0,boost:false,joy:null,keys:{},kboost:false,mboost:false,bboost:false};
+const input={ta:0,boost:false,joy:null,keys:{},kboost:false,mboost:false,bboost:false,bid:null};
+// 双人模式:第二位玩家有自己的蛇、镜头和输入;屏幕分成两半(横屏左右,竖屏上下),VIEWS 是两个半屏的位置
+const input2={ta:0,boost:false,joy:null,keys:{},kboost:false,mboost:false,bboost:false,bid:null};
+const inputs=[input,input2];
+const cam2={x:W/2,y:H/2,s:1}, cams=[cam,cam2];
+let duo=false, p2=null, viewer=null, VIEWS=[], viewBaseDuo=0.8, padR=10, padB=10, land=true;
+let avoidSkin2=-1, avoidPat2=-1;                   // 双人模式里第二位玩家的颜色和花纹,电脑蛇同样避开
+const picks=[{skin:0,head:0,pat:0,sp:-1},{skin:1,head:1,pat:0,sp:1}];      // 两位玩家各自选的蛇;菜单上正在改的是 picks[editP]
+let editP=0;
+function banSkin(k){ return (avoidSkin>=0&&(k===avoidSkin||NEAR[avoidSkin].indexOf(k)>=0))||(avoidSkin2>=0&&(k===avoidSkin2||NEAR[avoidSkin2].indexOf(k)>=0)); }
+function lookOf(i){ const q=picks[i], sp=q.sp>=0?SPECIALS[q.sp]:null; return {name:sp?sp.name:null,skinI:sp?sp.skinI:q.skin,head:sp?sp.head:q.head,pat:sp?sp.pat:q.pat}; }
 let best={len:0,kills:0};
 try{ const b=JSON.parse(localStorage.getItem('snake-arena-best')||'null'); if(b&&b.len>0) best=b; }catch(e){}
 
@@ -292,7 +330,7 @@ function addItem(){ items.push({x:rnd(150,W-150),y:rnd(150,H-150),t:Math.random(
 function sizeOf(s){ s.len=110+s.score*4; s.r=9+Math.min(15,Math.sqrt(s.score)*0.45); }
 function makeSnake(name,skinI,isPlayer,score,head){
   const s={name:name,skinI:skinI,skin:SKINS[skinI],pat:0,head:head,fx:{mag:0,shield:0,speed:0,dbl:0},label:null,isPlayer:isPlayer,score:score,x:0,y:0,a:0,ta:0,pts:[],acc:0,alive:true,inv:2.5,
-    boost:false,boosting:false,drain:0,kills:0,r:9,len:110,
+    boost:false,boosting:false,drain:0,kills:0,deaths:0,pi:-1,r:9,len:110,
     thinkT:Math.random()*0.2,wander:Math.random()*6.28,aggr:Math.random(),boostT:0,turnPref:0,atkT:0,atkCd:rnd(1,5),respawn:0};
   place(s); makeLabel(s); return s;
 }
@@ -311,6 +349,7 @@ function place(s){
     x=rnd(320,W-320); y=rnd(320,H-320);
     let ok=true;
     if(!s.isPlayer&&player&&player.alive&&(x-player.x)*(x-player.x)+(y-player.y)*(y-player.y)<650*650) ok=false;
+    if(!s.isPlayer&&p2&&p2.alive&&(x-p2.x)*(x-p2.x)+(y-p2.y)*(y-p2.y)<650*650) ok=false;
     for(let i=0;i<snakes.length&&ok;i++){ const o=snakes[i]; if(o!==s&&o.alive&&(x-o.x)*(x-o.x)+(y-o.y)*(y-o.y)<260*260) ok=false; }
     if(ok&&probe(x,y,90,-1)>=0) ok=false;            // 别出生在别的蛇身上
     if(ok) break;
@@ -325,14 +364,13 @@ function resetBot(s){
   for(let t=0;t<12;t++){ s.name=pick(NAMES[lang]); if(!snakes.some(o=>o!==s&&o.name===s.name)) break; }      // 尽量不重名
   for(let t=0;t<40;t++){                           // 配色 + 花纹:避开玩家的颜色和相近色,并且尽量和场上别的蛇都不一样
     s.skinI=Math.random()*BOT_SKINS|0; s.pat=Math.random()*PATS|0;
-    if(avoidPat>=0&&s.pat===avoidPat) s.pat=(s.pat+1+(Math.random()*(PATS-1)|0))%PATS;      // 换成另外五种之一
-    if(avoidSkin>=0&&(s.skinI===avoidSkin||NEAR[avoidSkin].indexOf(s.skinI)>=0)) continue;
+    for(let q=0;q<PATS&&(s.pat===avoidPat||s.pat===avoidPat2);q++) s.pat=(s.pat+1+(Math.random()*(PATS-1)|0))%PATS;      // 换成玩家没用的花纹
+    if(s.pat===avoidPat||s.pat===avoidPat2){ for(let k=0;k<PATS;k++) if(k!==avoidPat&&k!==avoidPat2){ s.pat=k; break; } }
+    if(banSkin(s.skinI)) continue;
     if(t<30&&snakes.some(o=>o!==s&&o.alive&&o.skinI===s.skinI&&(t<15||o.pat===s.pat))) continue;
     break;
   }
-  if(avoidSkin>=0&&(s.skinI===avoidSkin||NEAR[avoidSkin].indexOf(s.skinI)>=0)){      // 万一 40 次都没抽到,直接取第一种安全的颜色
-    for(let k=0;k<BOT_SKINS;k++) if(k!==avoidSkin&&NEAR[avoidSkin].indexOf(k)<0){ s.skinI=k; break; }
-  }
+  if(banSkin(s.skinI)){ for(let k=0;k<BOT_SKINS;k++) if(!banSkin(k)){ s.skinI=k; break; } }      // 万一 40 次都没抽到,直接取第一种安全的颜色
   s.skin=SKINS[s.skinI]; s.head=Math.random()*HEADS|0;
   s.score=Math.random()<0.22?Math.round(rnd(120,380)):Math.round(rnd(0,60));
   s.alive=true; s.inv=2.5; s.kills=0; s.boost=false; s.boostT=0; s.drain=0; s.aggr=Math.random(); s.atkT=0; s.atkCd=rnd(1,5);
@@ -474,9 +512,9 @@ function kill(s,k){
     if(s.isPlayer) say(k?fmt('sKoBy',k.name):T('sWall'),false);
     else if(k&&k.isPlayer){ say(fmt('sKo',s.name),true); sfx('kill'); }
   }
-  if(s.isPlayer) playerDied(); else s.respawn=rnd(1.2,4);
+  if(s.isPlayer) playerDied(s); else s.respawn=rnd(1.2,4);
 }
-function say(t,me){ feed.push({t:t,me:me,life:3}); if(feed.length>3) feed.shift(); feedDirty=true; }
+function say(t,me){ if(duo) return; feed.push({t:t,me:me,life:3}); if(feed.length>3) feed.shift(); feedDirty=true; }
 
 const dead=[];
 function collisions(){
@@ -521,27 +559,34 @@ function eat(dt){
 
 /* ---------- 对局流程 ---------- */
 function initWorld(){
-  snakes=[]; foods=[]; items=[]; itemT=0; natural=0; parts=[]; player=null; feed=[]; feedDirty=true; camBot=null;
+  snakes=[]; foods=[]; items=[]; itemT=0; natural=0; parts=[]; player=null; p2=null; feed=[]; feedDirty=true; camBot=null;
   buildGrid();                                    // 清空上一局留下的网格
   for(let i=0;i<BOTS;i++){ const s=makeSnake(pick(NAMES[lang]),0,false,0,0); snakes.push(s); resetBot(s); }
   while(natural<FOOD_N) scatter();
   for(let i=0;i<5;i++) addItem();
 }
 function startGame(m){
-  const sp=specialPick>=0?SPECIALS[specialPick]:null;
-  mode=m; avoidSkin=sp?sp.skinI:skinPick; avoidPat=sp?sp.pat:patPick; initWorld();
-  player=makeSnake(sp?sp.name:T('you'),sp?sp.skinI:skinPick,true,0,sp?sp.head:headPick); player.pat=sp?sp.pat:patPick; player.inv=3; snakes.push(player);
-  input.ta=player.a; input.joy=null; input.bboost=input.mboost=input.kboost=false;
+  sync();
+  mode=m; duo=m==='duo';
+  const a=lookOf(0), b=duo?lookOf(1):null;
+  avoidSkin=a.skinI; avoidPat=a.pat; avoidSkin2=b?b.skinI:-1; avoidPat2=b?b.pat:-1; initWorld();
+  player=makeSnake(a.name||T(duo?'p1':'you'),a.skinI,true,0,a.head); player.pat=a.pat; player.inv=3; player.pi=0; snakes.push(player);
+  if(duo){ p2=makeSnake(b.name||T('p2'),b.skinI,true,0,b.head); p2.pat=b.pat; p2.inv=3; p2.pi=1; snakes.push(p2); }
+  inputs.forEach(q=>{ q.joy=null; q.bid=null; q.bboost=q.mboost=q.kboost=false; q.keys={}; });
+  input.ta=player.a; if(p2) input2.ta=p2.a;
   timeLeft=TIMED_SEC; deaths=0; bestRank=99; deadT=0; clock=0; boardT=0;
   cam.x=player.x; cam.y=player.y;
+  if(p2){ cam2.x=p2.x; cam2.y=p2.y; cam.s=cam2.s=viewBaseDuo; }
+  $('hud').classList.toggle('duo',duo);
   state='play';
   show('menu',false); show('over',false); show('pause',false); show('revive',false); show('hud',true);
   $('timeBox').hidden=mode!=='timed';
   audio(); sfx('start');
 }
-function playerDied(){
+function playerDied(s){
   if(state!=='play') return;
   sfx('die');
+  if(duo){ s.deaths++; s.respawn=2.4; return; }      // 双人模式:不弹菜单(会挡住另一位玩家),两秒多之后自动复活
   if(mode==='timed') deaths++;
   deadT=1.1;                                       // 留一秒看清是怎么输的,再弹出菜单
 }
@@ -559,9 +604,28 @@ function revive(){
   input.ta=player.a; cam.x=player.x; cam.y=player.y; boardT=0;
   show('revive',false); state='play';
 }
+function reviveP(s){                               // 双人模式的自动复活:长度清零,换个地方重新出生
+  s.score=0; s.alive=true; s.inv=3; s.boost=false; place(s);
+  inputs[s.pi].ta=s.a; cams[s.pi].x=s.x; cams[s.pi].y=s.y;
+}
+function finishDuo(){                              // 双人模式时间到:结束时更长的赢;一样长就比击败数
+  state='over';
+  const P=[player,p2], L=P.map(s=>s.alive?10+s.score:10);
+  const w=L[0]>L[1]?0:(L[1]>L[0]?1:(P[0].kills>P[1].kills?0:(P[1].kills>P[0].kills?1:-1)));
+  $('oTitle').textContent=w<0?T('duoDraw'):fmt('duoWin',P[w].name);
+  $('oSub').textContent=T('duoSub');
+  P.forEach((s,i)=>{ $('dn'+i).textContent=s.name; $('dn'+i).style.color=s.skin[2]; $('dl'+i).textContent=L[i]; $('dk'+i).textContent=s.kills; $('dd'+i).textContent=s.deaths; $('dc'+i).classList.toggle('win',w===i); });
+  $('oRes').hidden=true; $('duoRes').hidden=false; $('oBest').textContent='';
+  inputs.forEach(q=>{ q.joy=null; q.bid=null; q.bboost=false; });
+  show('hud',false); show('over',true);
+}
+function follow(c,t,base,dt){
+  const k=Math.min(1,dt*8); c.x+=(t.x-c.x)*k; c.y+=(t.y-c.y)*k;
+  const ts=base*Math.max(0.62,1-(t.r-9)*0.022); c.s+=(ts-c.s)*Math.min(1,dt*2);
+}
 function rankOf(s){ let r=1; for(let i=0;i<snakes.length;i++){ const o=snakes[i]; if(o!==s&&o.alive&&o.score>s.score) r++; } return r; }
 function finish(){
-  state='over';
+  state='over'; $('oRes').hidden=false; $('duoRes').hidden=true;
   const len=10+player.score, timed=mode==='timed', rk=timed?rankOf(player):bestRank;
   $('oTitle').textContent=timed?T('timeUp'):T('ko');
   $('oSub').textContent=timed?fmt('subTimed',deaths):T('subEndless');
@@ -574,7 +638,7 @@ function finish(){
   showBest();
   show('hud',false); show('over',true);
 }
-function toMenu(){ state='menu'; avoidSkin=-1; avoidPat=-1; player=null; snakes=snakes.filter(s=>!s.isPlayer); show('hud',false); show('over',false); show('pause',false); show('revive',false); show('menu',true); }
+function toMenu(){ state='menu'; avoidSkin=-1; avoidPat=-1; avoidSkin2=-1; avoidPat2=-1; duo=false; p2=null; $('hud').classList.remove('duo'); leaveP2(); player=null; snakes=snakes.filter(s=>!s.isPlayer); show('hud',false); show('over',false); show('pause',false); show('revive',false); show('menu',true); }
 function showBest(){ $('best').textContent=best.len?fmt('bestLine',best.len,best.kills):T('noRec'); }
 function show(id,on){ $(id).hidden=!on; }
 
@@ -582,9 +646,10 @@ function tick(dt){
   if(state==='paused') return;
   clock+=dt;
   if(player&&player.alive&&state==='play'){ player.ta=input.ta; player.boost=input.bboost||input.mboost||input.kboost; }
+  if(p2&&p2.alive&&state==='play'){ p2.ta=input2.ta; p2.boost=input2.bboost||input2.kboost; }
   for(let si=0;si<snakes.length;si++){
     const s=snakes[si];
-    if(!s.alive){ if(!s.isPlayer){ s.respawn-=dt; if(s.respawn<=0) resetBot(s); } continue; }
+    if(!s.alive){ if(!s.isPlayer){ s.respawn-=dt; if(s.respawn<=0) resetBot(s); } else if(duo&&state==='play'){ s.respawn-=dt; if(s.respawn<=0) reviveP(s); } continue; }
     if(!s.isPlayer) think(s,si,dt);
     stepSnake(s,dt);
   }
@@ -593,8 +658,8 @@ function tick(dt){
   itemT-=dt; if(itemT<=0&&items.length<ITEM_N){ addItem(); itemT=rnd(2.5,6); }
   for(let i=parts.length-1;i>=0;i--){ const p=parts[i]; p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=0.94; p.vy*=0.94; if(p.t>0.7){ parts[i]=parts[parts.length-1]; parts.pop(); } }
   if(state==='play'){
-    if(mode==='timed'){ timeLeft-=dt; if(timeLeft<=0){ timeLeft=0; finish(); return; } }
-    if(!player.alive){
+    if(mode==='timed'||duo){ timeLeft-=dt; if(timeLeft<=0){ timeLeft=0; if(duo) finishDuo(); else finish(); return; } }
+    if(!duo&&!player.alive){
       deadT-=dt;
       if(deadT<=0){
         if(mode==='timed') askRevive(); else finish();
@@ -608,10 +673,8 @@ function tick(dt){
     if(!camBot||!camBot.alive){ camBot=null; for(let i=0;i<snakes.length;i++){ const s=snakes[i]; if(s.alive&&(!camBot||s.score>camBot.score)) camBot=s; } }
     tgt=camBot;
   }
-  if(tgt){
-    const k=Math.min(1,dt*8); cam.x+=(tgt.x-cam.x)*k; cam.y+=(tgt.y-cam.y)*k;
-    const ts=viewBase*Math.max(0.62,1-(tgt.r-9)*0.022); cam.s+=(ts-cam.s)*Math.min(1,dt*2);
-  }
+  if(duo&&p2&&state!=='menu'){ follow(cam,player,viewBaseDuo,dt); follow(cam2,p2,viewBaseDuo,dt); }
+  else if(tgt) follow(cam,tgt,viewBase,dt);
   for(let i=feed.length-1;i>=0;i--){ feed[i].life-=dt; if(feed[i].life<=0){ feed.splice(i,1); feedDirty=true; } }
   boardT-=dt;
   if(state==='play'&&boardT<=0){ boardT=0.5; updateHud(); }
@@ -622,6 +685,7 @@ function tick(dt){
 const $=id=>document.getElementById(id);
 function esc(t){ return String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 function updateHud(){
+  if(duo) return;                                  // 双人模式的信息直接画在各自的半屏里
   $('sLen').textContent=10+player.score; $('sKill').textContent=player.kills;
   if(mode==='timed'){ const t=Math.ceil(timeLeft); $('sTime').textContent=(t/60|0)+':'+('0'+t%60).slice(-2); }
   const list=snakes.filter(s=>s.alive).sort((a,b)=>b.score-a.score);
@@ -674,7 +738,17 @@ function resize(){
   dpr=Math.max(0.75,d);
   cv.width=Math.round(sw*dpr); cv.height=Math.round(sh*dpr); cv.style.width=sw+'px'; cv.style.height=sh+'px';
   viewBase=Math.max(0.8,Math.min(1.5,Math.max(sw,sh)/900));
-  try{ const cs=getComputedStyle($('hud')); padL=parseFloat(cs.paddingLeft)||10; padT=parseFloat(cs.paddingTop)||8; }catch(e){}
+  try{ const cs=getComputedStyle($('hud')); padL=parseFloat(cs.paddingLeft)||10; padT=parseFloat(cs.paddingTop)||8; padR=parseFloat(cs.paddingRight)||10; padB=parseFloat(cs.paddingBottom)||10; }catch(e){}
+  land=sw>sh;
+  VIEWS=land?[{x:0,y:0,w:sw/2,h:sh},{x:sw/2,y:0,w:sw/2,h:sh}]:[{x:0,y:0,w:sw,h:sh/2},{x:0,y:sh/2,w:sw,h:sh/2}];
+  viewBaseDuo=Math.max(0.62,Math.min(1.3,Math.max(VIEWS[0].w,VIEWS[0].h)/900));
+  VIEWS.forEach((v,i)=>{
+    const er=v.x+v.w>=sw-1, eb=v.y+v.h>=sh-1;      // 这个半屏的右边、下边是不是屏幕边缘(是的话要让开刘海和圆角)
+    v.br=Math.max(34,Math.min(52,Math.min(v.w,v.h)*0.13));
+    v.bx=v.x+v.w-v.br-(er?padR+6:16); v.by=v.y+v.h-v.br-(eb?padB+16:18);      // 加速键:半屏右下角
+    v.right=land&&i===1;                           // 横屏时右半屏的信息靠右放,给中间的计时器和按钮让位
+    v.hx=v.right?v.x+v.w-padR-136:v.x+(v.x<1?padL:10); v.hy=v.y+(v.y<1?padT:26);
+  });
 }
 
 // 预先画好的小图:道具、蛇头、名字。这些形状复杂但数量少,先画成小图每帧直接贴;蛇身和彩豆数量多,用一次画一批的办法
@@ -751,7 +825,7 @@ function drawSnake(s,vx0,vy0,vx1,vy1){
   const p=s.pts, n=p.length, r=s.r, mg=r+12;
   const x0=vx0-mg, x1=vx1+mg, y0=vy0-mg, y1=vy1+mg;
   const st=(r<13?2:(r<18?3:4))*2;                  // 蛇越粗,折线的点可以取得越稀
-  const glow=s.boosting||s.fx.speed>0, me=s===player, pat=s.pat, beads=pat===5;
+  const glow=s.boosting||s.fx.speed>0, me=s===viewer, pat=s.pat, beads=pat===5;
   const bw=beads?r*1.25:r*2;                       // 珠子花纹的蛇,中间的"绳子"细一些
   ctx.beginPath();
   let pen=false, any=false;
@@ -838,12 +912,80 @@ function drawSnake(s,vx0,vy0,vx1,vy1){
   ctx.globalAlpha=1;
 }
 const foodVis=PAL.map(()=>[]);                     // 每种颜色一组,同色的彩豆一次画完
+function rrect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function render(){
-  const sc=cam.s, ox=sw/2-cam.x*sc, oy=sh/2-cam.y*sc;
-  const vx0=cam.x-sw/2/sc, vy0=cam.y-sh/2/sc, vx1=cam.x+sw/2/sc, vy1=cam.y+sh/2/sc;
+  if(duo&&p2&&state!=='menu'){                       // 双人模式:两个半屏各画一遍,各跟各的蛇
+    for(let i=0;i<2;i++){
+      const v=VIEWS[i];
+      ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.beginPath(); ctx.rect(v.x,v.y,v.w,v.h); ctx.clip();
+      renderView(cams[i],v.x,v.y,v.w,v.h,i?p2:player,i);
+      ctx.restore();
+    }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle='#1f2a44'; if(land) ctx.fillRect(sw/2-2,0,4,sh); else ctx.fillRect(0,sh/2-2,sw,4);      // 中间的分隔线
+    if(state==='play'||state==='paused'){            // 计时器:横屏在顶部正中,竖屏在分隔线正中
+      const t=Math.ceil(timeLeft), cx=sw/2, cy=land?padT+18:sh/2;
+      ctx.fillStyle='rgba(255,255,255,.95)'; rrect(cx-33,cy-16,66,32,16); ctx.fill();
+      ctx.strokeStyle='#1f2a44'; ctx.lineWidth=2; ctx.stroke();
+      ctx.font='800 17px '+FONT; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle=t<=10?'#ff5a7a':'#1f2a44';
+      ctx.fillText((t/60|0)+':'+('0'+t%60).slice(-2),cx,cy+1);
+    }
+  } else renderView(cam,0,0,sw,sh,player,-1);
+}
+function drawDuoHud(pl,pi){                        // 双人模式每个半屏自己的:名字和长度、小地图、道具、加速键、摇杆、被击败后的倒计时
+  if(state!=='play'&&state!=='paused') return;
+  const v=VIEWS[pi], inp=inputs[pi], x=v.hx, y=v.hy, other=pi?player:p2;
+  ctx.textBaseline='middle'; ctx.textAlign='left';
+  ctx.fillStyle='rgba(255,255,255,.92)'; rrect(x,y,136,40,12); ctx.fill();
+  ctx.font='800 14px '+FONT; ctx.fillStyle=pl.skin[2]; ctx.fillText(pl.name,x+10,y+13,116);
+  ctx.font='700 11px '+FONT; ctx.fillStyle='#6b7a99'; ctx.fillText(T('len')+' '+(10+pl.score)+'   '+T('kos')+' '+pl.kills,x+10,y+29,116);
+  const ms=60, mx=v.right?x+136-ms:x, my=y+46;
+  ctx.fillStyle='rgba(255,255,255,.86)'; ctx.fillRect(mx,my,ms,ms);
+  ctx.strokeStyle='rgba(31,42,68,.35)'; ctx.lineWidth=1.5; ctx.strokeRect(mx,my,ms,ms);
+  for(let i=0;i<snakes.length;i++){
+    const s=snakes[i]; if(!s.alive||s.isPlayer) continue;
+    ctx.fillStyle=s.skin[0]; ctx.beginPath(); ctx.arc(mx+s.x/W*ms,my+s.y/H*ms,1.3+Math.min(1.8,s.r/14),0,6.2832); ctx.fill();
+  }
+  if(other&&other.alive){ ctx.strokeStyle=other.skin[2]; ctx.lineWidth=2; ctx.fillStyle=other.skin[0]; ctx.beginPath(); ctx.arc(mx+other.x/W*ms,my+other.y/H*ms,3.6,0,6.2832); ctx.fill(); ctx.stroke(); }      // 另一位玩家:带圈的大点
+  if(pl.alive){
+    ctx.fillStyle='#1f2a44'; ctx.beginPath(); ctx.arc(mx+pl.x/W*ms,my+pl.y/H*ms,4,0,6.2832); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(mx+pl.x/W*ms,my+pl.y/H*ms,2,0,6.2832); ctx.fill();
+    let ex=v.right?mx-36:mx+ms+8, ey=my+2;                                             // 生效中的道具:排在小地图旁边
+    for(let i=0;i<ITEMS.length;i++){
+      const t=pl.fx[ITEMS[i].k]; if(t<=0) continue;
+      ctx.drawImage(sprItem[i],ex,ey,26,26);
+      ctx.strokeStyle=ITEMS[i].col; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(ex+13,ey+13,15.5,-1.5708,-1.5708+6.2832*t/ITEMS[i].dur); ctx.stroke();
+      ey+=36; if(ey>my+ms){ ey=my+2; ex+=v.right?-36:36; }
+    }
+  }
+  const on=inp.bboost||inp.kboost, r=v.br;
+  ctx.fillStyle='#c48a00'; ctx.beginPath(); ctx.arc(v.bx,v.by+5,r,0,6.2832); ctx.fill();          // 加速键
+  ctx.fillStyle='#ffb400'; ctx.beginPath(); ctx.arc(v.bx,v.by+(on?4:0),r,0,6.2832); ctx.fill();
+  ctx.font='800 '+Math.round(r*0.32)+'px '+FONT; ctx.textAlign='center'; ctx.fillStyle='#5a3d00'; ctx.fillText(T('boost'),v.bx,v.by+(on?5:1));
+  const j=inp.joy;
+  if(j&&state==='play'){
+    let dx=j.x-j.ox, dy=j.y-j.oy; const d=Math.hypot(dx,dy), mxr=44; if(d>mxr){ dx*=mxr/d; dy*=mxr/d; }
+    ctx.fillStyle='rgba(31,42,68,.12)'; ctx.beginPath(); ctx.arc(j.ox,j.oy,54,0,6.2832); ctx.fill();
+    ctx.strokeStyle='rgba(31,42,68,.3)'; ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle='rgba(31,42,68,.55)'; ctx.beginPath(); ctx.arc(j.ox+dx,j.oy+dy,22,0,6.2832); ctx.fill();
+  }
+  const cx=v.x+v.w/2, cy=v.y+v.h/2;
+  if(!pl.alive){
+    ctx.fillStyle='rgba(238,243,249,.6)'; ctx.fillRect(v.x,v.y,v.w,v.h);
+    ctx.textAlign='center'; ctx.fillStyle='#1f2a44'; ctx.font='900 26px '+FONT; ctx.fillText(T('ko'),cx,cy-14,v.w-20);
+    ctx.font='700 15px '+FONT; ctx.fillStyle='#6b7a99'; ctx.fillText(fmt('backIn',Math.max(1,Math.ceil(pl.respawn))),cx,cy+16,v.w-20);
+  } else if(clock<3.5&&!j){                        // 开局头几秒提示:在自己这半边拖动
+    ctx.textAlign='center'; ctx.font='800 15px '+FONT; ctx.lineWidth=4; ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.fillStyle='#1f2a44';
+    ctx.strokeText(T('dragHere'),cx,cy+v.h*0.24,v.w-20); ctx.fillText(T('dragHere'),cx,cy+v.h*0.24,v.w-20);
+  }
+}
+function renderView(cm,rx,ry,vw,vh,pl,pi){          // 画一个视口:单人时是整个屏幕,双人时是半个屏幕
+  viewer=pl;
+  const sc=cm.s, ox=rx+vw/2-cm.x*sc, oy=ry+vh/2-cm.y*sc;
+  const vx0=cm.x-vw/2/sc, vy0=cm.y-vh/2/sc, vx1=cm.x+vw/2/sc, vy1=cm.y+vh/2/sc;
   const wx0=Math.max(0,vx0), wy0=Math.max(0,vy0), wx1=Math.min(W,vx1), wy1=Math.min(H,vy1);
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  if(vx0<0||vy0<0||vx1>W||vy1>H){ ctx.fillStyle='#cdd8e6'; ctx.fillRect(0,0,sw,sh); }  // 只有看得到围墙外面时才铺这层底色
+  if(vx0<0||vy0<0||vx1>W||vy1>H){ ctx.fillStyle='#cdd8e6'; ctx.fillRect(rx,ry,vw,vh); }  // 只有看得到围墙外面时才铺这层底色
   ctx.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);
   if(wx1>wx0&&wy1>wy0){
     ctx.fillStyle='#eef3f9'; ctx.fillRect(wx0,wy0,wx1-wx0,wy1-wy0);
@@ -872,8 +1014,8 @@ function render(){
     const d=34*(1+0.08*Math.sin(clock*4+it.ph));
     ctx.drawImage(sprItem[it.t],it.x-d/2,it.y-d/2,d,d);
   }
-  for(let i=0;i<snakes.length;i++){ const s=snakes[i]; if(s.alive&&s!==player) drawSnake(s,vx0,vy0,vx1,vy1); }
-  if(player&&player.alive) drawSnake(player,vx0,vy0,vx1,vy1);
+  for(let i=0;i<snakes.length;i++){ const s=snakes[i]; if(s.alive&&s!==pl) drawSnake(s,vx0,vy0,vx1,vy1); }
+  if(pl&&pl.alive) drawSnake(pl,vx0,vy0,vx1,vy1);
   for(let i=0;i<parts.length;i++){ const p=parts[i]; ctx.globalAlpha=1-p.t/0.7; ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,5,0,6.2832); ctx.fill(); }
   ctx.globalAlpha=1;
   for(let i=0;i<snakes.length;i++){
@@ -883,7 +1025,8 @@ function render(){
   }
   // 屏幕坐标:小地图、生效中的道具、摇杆
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  if(state==='play'||state==='paused'||state==='dead'){
+  if(pi>=0) drawDuoHud(pl,pi);
+  else if(state==='play'||state==='paused'||state==='dead'){
     const ms=84, mx=padL, my=padT+54;
     ctx.fillStyle='rgba(255,255,255,.86)'; ctx.fillRect(mx,my,ms,ms);
     ctx.strokeStyle='rgba(31,42,68,.35)'; ctx.lineWidth=1.5; ctx.strokeRect(mx,my,ms,ms);
@@ -913,24 +1056,35 @@ function render(){
 }
 
 /* ---------- 操作 ---------- */
+function viewAt(x,y){ return land?(x<sw/2?0:1):(y<sh/2?0:1); }
 cv.addEventListener('pointerdown',e=>{
   if(state!=='play') return;
   e.preventDefault();
+  if(duo){                                         // 双人:手指落在哪个半屏就归哪位玩家;按在加速键上是加速,其余地方是摇杆
+    if(e.pointerType==='mouse') return;
+    const i=viewAt(e.clientX,e.clientY), q=inputs[i], v=VIEWS[i];
+    if(Math.hypot(e.clientX-v.bx,e.clientY-v.by)<v.br+14){ if(q.bid===null){ q.bid=e.pointerId; q.bboost=true; } }
+    else if(!q.joy) q.joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY};
+    try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+    return;
+  }
   if(e.pointerType==='mouse'){ input.mboost=true; return; }
   if(!input.joy){ input.joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY}; try{ cv.setPointerCapture(e.pointerId); }catch(_){} }
 });
 cv.addEventListener('pointermove',e=>{
   if(state!=='play') return;
   if(e.pointerType==='mouse'){
-    if(player&&player.alive){ const px=(player.x-cam.x)*cam.s+sw/2, py=(player.y-cam.y)*cam.s+sh/2; if(Math.hypot(e.clientX-px,e.clientY-py)>12) input.ta=Math.atan2(e.clientY-py,e.clientX-px); }
+    if(!duo&&player&&player.alive){ const px=(player.x-cam.x)*cam.s+sw/2, py=(player.y-cam.y)*cam.s+sh/2; if(Math.hypot(e.clientX-px,e.clientY-py)>12) input.ta=Math.atan2(e.clientY-py,e.clientX-px); }
     return;
   }
-  const j=input.joy;
-  if(j&&j.id===e.pointerId){ j.x=e.clientX; j.y=e.clientY; const dx=j.x-j.ox, dy=j.y-j.oy; if(dx*dx+dy*dy>64) input.ta=Math.atan2(dy,dx); }
+  for(let i=0;i<2;i++){
+    const q=inputs[i], j=q.joy;
+    if(j&&j.id===e.pointerId){ j.x=e.clientX; j.y=e.clientY; const dx=j.x-j.ox, dy=j.y-j.oy; if(dx*dx+dy*dy>64) q.ta=Math.atan2(dy,dx); }
+  }
 });
 function ptrEnd(e){
   if(e.pointerType==='mouse'){ input.mboost=false; return; }
-  if(input.joy&&input.joy.id===e.pointerId) input.joy=null;
+  for(let i=0;i<2;i++){ const q=inputs[i]; if(q.joy&&q.joy.id===e.pointerId) q.joy=null; if(q.bid===e.pointerId){ q.bid=null; q.bboost=false; } }
 }
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>cv.addEventListener(n,ptrEnd));
 const boostEl=$('boost');
@@ -938,14 +1092,21 @@ boostEl.addEventListener('pointerdown',e=>{ e.preventDefault(); try{ boostEl.set
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>boostEl.addEventListener(n,()=>{ input.bboost=false; boostEl.classList.remove('on'); }));
 
 const KDIR={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
-function keyDir(){ let x=0,y=0; for(const c in input.keys){ const d=KDIR[c]; if(d){ x+=d[0]; y+=d[1]; } } if(x||y) input.ta=Math.atan2(y,x); }
+function keyDir(){                                 // 单人:方向键和 WASD 都管自己;双人:WASD 归玩家 1,方向键归玩家 2
+  for(let i=0;i<2;i++){
+    let x=0,y=0;
+    for(const c in input.keys){ const d=KDIR[c]; if(!d) continue; const arrow=c.indexOf('Arrow')===0; if(duo?(arrow===(i===1)):(i===0)){ x+=d[0]; y+=d[1]; } }
+    if(x||y) inputs[i].ta=Math.atan2(y,x);
+  }
+}
 window.addEventListener('keydown',e=>{
   if(e.code in KDIR){ if(state==='play') e.preventDefault(); input.keys[e.code]=1; keyDir(); }
   else if(e.code==='Space'){ if(state==='play'){ e.preventDefault(); input.kboost=true; } }
+  else if(e.code==='Enter'||e.code==='ShiftRight'){ if(duo&&state==='play'){ e.preventDefault(); input2.kboost=true; } }
   else if(e.code==='KeyP'||e.code==='Escape'){ if(state==='play') pause(true); else if(state==='paused') pause(false); }
 });
-window.addEventListener('keyup',e=>{ delete input.keys[e.code]; if(e.code==='Space') input.kboost=false; keyDir(); });
-window.addEventListener('blur',()=>{ input.keys={}; input.kboost=input.mboost=input.bboost=false; input.joy=null; boostEl.classList.remove('on'); });
+window.addEventListener('keyup',e=>{ delete input.keys[e.code]; if(e.code==='Space') input.kboost=false; if(e.code==='Enter'||e.code==='ShiftRight') input2.kboost=false; keyDir(); });
+window.addEventListener('blur',()=>{ input.keys={}; inputs.forEach(q=>{ q.kboost=q.mboost=q.bboost=false; q.joy=null; q.bid=null; }); boostEl.classList.remove('on'); });
 
 function pause(on){ if(on&&state==='play'){ state='paused'; show('pause',true); } else if(!on&&state==='paused'){ state='play'; show('pause',false); } }
 $('bPause').addEventListener('click',()=>pause(true));
@@ -958,6 +1119,9 @@ $('bRHome').addEventListener('click',toMenu);
 $('bAgain').addEventListener('click',()=>startGame(mode));
 $('bEndless').addEventListener('click',()=>startGame('endless'));
 $('bTimed').addEventListener('click',()=>startGame('timed'));
+$('bDuo').addEventListener('click',enterP2);
+$('bP2Go').addEventListener('click',()=>startGame('duo'));
+$('bP2Back').addEventListener('click',leaveP2);
 function sndBtn(){ $('bSnd').classList.toggle('off',!sndOn); }
 $('bSnd').addEventListener('click',()=>{ sndOn=!sndOn; try{ localStorage.setItem('snake-arena-snd',sndOn?'1':'0'); }catch(e){} sndBtn(); if(sndOn){ audio(); tone(880,0,0.06,'sine',0.05); } });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(true); });
@@ -973,7 +1137,26 @@ function spBtns(){                                 // 选了特别的蛇时,下�
   Array.prototype.forEach.call(spBox.children,(b,i)=>b.classList.toggle('on',i===specialPick));
   [skinBox,headBox,patBox].forEach(b=>b.classList.toggle('dim',specialPick>=0));
 }
-function setSpecial(i){ specialPick=i; try{ localStorage.setItem('snake-arena-special',String(i)); }catch(e){} spBtns(); }
+function sync(){ picks[editP]={skin:skinPick,head:headPick,pat:patPick,sp:specialPick}; }      // 把菜单上正在改的选择记到对应的玩家名下
+function store(k,v){ try{ localStorage.setItem('snake-arena-'+(editP?'p2-':'')+k,String(v)); }catch(e){} sync(); }
+function editWho(i){                               // 让菜单上的选择器改为编辑第 i 位玩家的蛇(0 或 1)
+  sync(); editP=i;
+  const q=picks[i], a=lookOf(0);
+  skinPick=q.skin; headPick=q.head; patPick=q.pat; specialPick=q.sp;
+  Array.prototype.forEach.call(skinBox.children,(x,k)=>{ x.classList.toggle('on',k===skinPick); x.classList.toggle('ban',i===1&&(k===a.skinI||NEAR[a.skinI].indexOf(k)>=0)); });
+  Array.prototype.forEach.call(spBox.children,(x,k)=>x.classList.toggle('ban',i===1&&k===picks[0].sp));
+  headBtns(); spBtns();
+}
+function enterP2(){                                // 点了"双人对战":先让玩家 2 选蛇。和玩家 1 撞色或选了同一条特别的蛇时,自动换成别的
+  sync();
+  const a=lookOf(0), q=picks[1], bad=k=>k===a.skinI||NEAR[a.skinI].indexOf(k)>=0;
+  if(q.sp>=0&&q.sp===picks[0].sp) q.sp=(q.sp+1)%SPECIALS.length;
+  if(bad(q.skin)){ for(let k=0;k<PLAYER_SKINS;k++) if(!bad(k)){ q.skin=k; break; } }
+  editWho(1); $('menu').classList.add('p2step');
+  try{ $('menu').querySelector('.card').scrollTop=0; }catch(e){}
+}
+function leaveP2(){ if(editP!==0) editWho(0); $('menu').classList.remove('p2step'); }
+function setSpecial(i){ specialPick=i; store('special',i); spBtns(); }
 SPECIALS.forEach((sp,i)=>{
   const b=document.createElement('button'), ic=document.createElement('i'), t=document.createElement('span');
   b.className='sp';
@@ -1001,24 +1184,29 @@ SKINS.slice(0,PLAYER_SKINS).forEach((c,i)=>{
   const b=document.createElement('button');
   b.className='sk'+(i===0?' on':'');
   b.style.background='repeating-linear-gradient(45deg,'+c[0]+' 0 8px,'+c[1]+' 8px 12px)';
-  b.addEventListener('click',()=>{ skinPick=i; try{ localStorage.setItem('snake-arena-skin',String(i)); }catch(e){} Array.prototype.forEach.call(skinBox.children,(x,k)=>x.classList.toggle('on',k===i)); headBtns(); });
+  b.addEventListener('click',()=>{ skinPick=i; store('skin',i); Array.prototype.forEach.call(skinBox.children,(x,k)=>x.classList.toggle('on',k===i)); headBtns(); });
   skinBox.appendChild(b);
 });
 HEAD_NAMES[0].forEach((nm,i)=>{
   const b=document.createElement('button');
   b.className='hd';
-  b.addEventListener('click',()=>{ headPick=i; try{ localStorage.setItem('snake-arena-head',String(i)); }catch(e){} headBtns(); });
+  b.addEventListener('click',()=>{ headPick=i; store('head',i); headBtns(); });
   headBox.appendChild(b);
 });
 PAT_NAMES[0].forEach((nm,i)=>{
   const b=document.createElement('button');
   b.className='pt';
-  b.addEventListener('click',()=>{ patPick=i; try{ localStorage.setItem('snake-arena-pat',String(i)); }catch(e){} patBtns(); });
+  b.addEventListener('click',()=>{ patPick=i; store('pat',i); patBtns(); });
   patBox.appendChild(b);
 });
 try{ const k=parseInt(localStorage.getItem('snake-arena-pat'),10); if(k>=0&&k<PATS) patPick=k; }catch(e){}
 try{ const k=parseInt(localStorage.getItem('snake-arena-head'),10); if(k>=0&&k<HEADS) headPick=k; }catch(e){}
 try{ const k=parseInt(localStorage.getItem('snake-arena-skin'),10); if(k>=0&&k<PLAYER_SKINS){ skinPick=k; Array.prototype.forEach.call(skinBox.children,(x,i)=>x.classList.toggle('on',i===k)); } }catch(e){}
+sync();
+try{                                               // 玩家 2 上次选的蛇
+  const g=k=>parseInt(localStorage.getItem('snake-arena-p2-'+k),10), q=picks[1], a=g('skin'), b=g('head'), c=g('pat'), d=g('special');
+  if(a>=0&&a<PLAYER_SKINS) q.skin=a; if(b>=0&&b<HEADS) q.head=b; if(c>=0&&c<PATS) q.pat=c; if(d>=-1&&d<SPECIALS.length) q.sp=d;
+}catch(e){}
 
 /* ---------- 主循环 ---------- */
 let last=0, workEma=4, gapEma=16, fastGap=100, slowT=0, fastT=0, raises=0;
@@ -1086,8 +1274,8 @@ try{
 }catch(e){}
 
 // 调试入口:自动化测试用
-window.__snake={setLang:setLang,revive:revive,setLook:(k,h,pt)=>{ skinPick=k; headPick=h; patPick=pt; },setSpecial:i=>{ specialPick=i; },headSprite:headSprite,sprItem:sprItem,tick:tick,render:render,start:startGame,resize:resize,input:input,
-  peek:()=>({dbg:dbg,items:items,quality:quality,state:state,mode:mode,timeLeft:timeLeft,snakes:snakes,foods:foods,player:player,natural:natural,deaths:deaths,cam:cam})};
+window.__snake={setLang:setLang,revive:revive,setLook:(k,h,pt)=>{ skinPick=k; headPick=h; patPick=pt; sync(); },setSpecial:i=>{ specialPick=i; sync(); },enterP2:enterP2,leaveP2:leaveP2,picks:picks,inputs:inputs,views:()=>VIEWS,toMenu:toMenu,headSprite:headSprite,sprItem:sprItem,tick:tick,render:render,start:startGame,resize:resize,input:input,
+  peek:()=>({duo:duo,p2:p2,cams:cams,editP:editP,dbg:dbg,items:items,quality:quality,state:state,mode:mode,timeLeft:timeLeft,snakes:snakes,foods:foods,player:player,natural:natural,deaths:deaths,cam:cam})};
 })();
 </script>
 </body>

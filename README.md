@@ -7,8 +7,8 @@
 | 游戏 | 在线地址 | 文件 |
 |---|---|---|
 | 像素坦克 | https://cryptogqw.github.io/pixel-tank/ | `index.html` |
-| 彩蛇竞技场 / Snake Arena(多蛇乱斗的贪吃蛇,可切换英文和中文,默认英文) | https://cryptogqw.github.io/pixel-tank/snake/ | `snake/index.html` |
-| 弹弓小鸟 / Sling Birds(用弹弓把小鸟弹出去,砸倒积木、打掉小猪和小鸡,共 8 关,可切换英文和中文,默认英文) | https://cryptogqw.github.io/pixel-tank/sling/ | `sling/index.html` |
+| 彩蛇竞技场 / Snake Arena(多蛇乱斗的贪吃蛇;有无尽、限时和双人分屏对战三种模式;可切换英文和中文,默认英文) | https://cryptogqw.github.io/pixel-tank/snake/ | `snake/index.html` |
+| 疯狂的海湾 / Crazy Bay(原名弹弓小鸟。在海湾的沙滩上用弹弓把海豹、剑鱼、章鱼、河豚弹出去,砸倒积木、打掉招潮蟹和蓝龙虾,共 8 关,可切换英文和中文,默认英文) | https://cryptogqw.github.io/pixel-tank/sling/ | `sling/index.html` |
 
 以后新增的游戏各占一个子目录。
 
