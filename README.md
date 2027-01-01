@@ -9,7 +9,7 @@
 | 像素坦克 | https://cryptogqw.github.io/pixel-tank/ | `index.html` |
 | 彩蛇竞技场 / Snake Arena(多蛇乱斗的贪吃蛇;有无尽、限时和双人分屏对战三种模式;可切换英文和中文,默认英文) | https://cryptogqw.github.io/pixel-tank/snake/ | `snake/index.html` |
 | 疯狂的海湾 / Crazy Bay(原名弹弓小鸟。在海湾的沙滩上用弹弓把海豹、剑鱼、章鱼、河豚弹出去,砸倒积木、打掉招潮蟹和蓝龙虾,共 8 关,可切换英文和中文,默认英文) | https://cryptogqw.github.io/pixel-tank/sling/ | `sling/index.html` |
-| Country Evolution(设计者 ZIXIA。转动轮盘招募旗手,按国土面积合并国家,闯过 45 场国家战后再挑战月球和地球;可切换英文和中文,默认英文。素材来源和许可见该目录里的 `SOURCES.md`) | https://cryptogqw.github.io/pixel-tank/country-evolution/ | `country-evolution/index.html` |
+| Country Evolution(设计者 ZIXIA。转动轮盘招募旗手,按国土面积合并国家,闯过 45 场国家战后再挑战月球和地球;可切换英文和中文,默认英文;联网打开一次后断网也能玩,可添加到主屏幕。素材来源和许可见该目录里的 `SOURCES.md`) | https://cryptogqw.github.io/pixel-tank/country-evolution/ | `country-evolution/index.html` |
 
 以后新增的游戏各占一个子目录。
 

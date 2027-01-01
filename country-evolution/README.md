@@ -18,6 +18,15 @@
 
 [GitHub Pages 发布说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [上传文件说明](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository)
 
+## 离线游玩和主屏幕图标
+
+放在 GitHub Pages 这类网站上时，联网打开一次，游戏就会存进浏览器，之后断网也能打开。只发布单个 `index.html` 而不带 `sw.js` 时，游戏照常能玩，只是没有离线缓存。
+
+- iPhone、iPad：用 Safari 打开网址，点分享按钮，选“添加到主屏幕”。
+- 安卓：用 Chrome 打开网址，在菜单里选“添加到主屏幕”或“安装应用”。
+
+从主屏幕图标打开是全屏的。存档仍然跟随浏览器和网址。
+
 ## 谁先出战？
 
 布阵时最靠近敌人的一排先出战，每方最多同时 5 人。选择依据是站位，与攻击力和运气无关。前排有 3 人且第二排人手充足时，第二排再出 2 人。想让攻击力最高的旗手先打，就把他放在第一排。
@@ -36,6 +45,8 @@
 | `dist/arena.js`、`dist/field-rules.js` | 布阵、战斗、招募和面积合并 |
 | `dist/flags/`、`dist/audio/` | 197 个旗帜及天体图标、许可、音乐与音效 |
 | `dist/space.html` | 保留的早期星际防守玩法，需配合完整的 dist 目录 |
+| `sw.js`、`manifest.webmanifest` | 放在网站上时的离线缓存和“添加到主屏幕”的配置，须与根目录的 `index.html` 放在同一层 |
+| `dist/icons/` | 浏览器标签页图标和主屏幕图标，打包时会内嵌进 `index.html` |
 | `scripts/single-page.cjs` | 将主游戏及其资源打包为独立网页 |
 | `tests/` | 关卡、阵形、出战顺序、宝箱、合并和其他测试 |
 
